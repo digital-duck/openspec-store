@@ -1,5 +1,5 @@
-# The stores in this checkout, one entry per repo. `graph-store register` adds an entry; edit status and notes by hand.
-# The table in README.md ("## Stores") is generated from this file: run `graph-store registry` after editing it.
+# The stores in this checkout, one entry per repo. `openspec-store register` adds an entry; edit status and notes by hand.
+# The table in README.md ("## Stores") is generated from this file: run `openspec-store registry` after editing it.
 #   id      store id: the name in the code repo's `store:` line
 #   folder  the store's folder in the checkout (the id, except for the tooling)
 #   name    the repo as shown in the table; url is its web address (optional)
@@ -30,8 +30,8 @@ stores:
   url: https://github.com/digital-duck/work-graph
   status: demo
   notes: its OpenSpec reader understands this layout
-- id: graph-store
-  folder: graph_store
-  name: this repo (`graph_store/`)
+- id: openspec-store
+  folder: openspec_store
+  name: this repo (`openspec_store/`)
   status: tooling
   notes: changes to the tooling

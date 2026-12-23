@@ -222,5 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# graph-store: where each repo's code is on this machine
+# openspec-store: where each repo's code is on this machine
 repo.locations.yaml

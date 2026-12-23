@@ -5,7 +5,7 @@ OpenSpec store per code repo**. Each code repo keeps only a pointer (`store: <re
 
 This checkout holds:
 
-- `graph_store/`: the tooling. The `graph-store` command, the Claude Code skill, and a search page over every store. It is also
+- `openspec_store/`: the tooling. The `openspec-store` command, the Claude Code skill, and a search page over every store. It is also
   what [openspec-ui](https://github.com/digital-duck/openspec-ui) needs to list repos and write roadmaps.
 - four demo stores, `zinet`, `graflang`, `app-graph` and `work-graph`, real specs and changes you can read and run the tools against.
 
@@ -14,19 +14,19 @@ repo as described under [Using the store](#using-the-store), and install the too
 
 ## Stores
 
-The table is generated from [`store.registry.yaml`](store.registry.yaml), which `graph-store register` updates. Edit status and notes there, then run `graph-store registry`.
+The table is generated from [`store.registry.yaml`](store.registry.yaml), which `openspec-store register` updates. Edit status and notes there, then run `openspec-store registry`.
 
-<!-- registry:begin (generated from store.registry.yaml by `graph-store registry`; edit the yaml, not this table) -->
+<!-- registry:begin (generated from store.registry.yaml by `openspec-store registry`; edit the yaml, not this table) -->
 | Repo | Store folder / id | Status | Notes |
 |---|---|---|---|
 | [zinet](https://github.com/digital-duck/zinet) | `zinet` | demo | the `graph.yaml` format shared by the others |
 | [app-graph](https://github.com/digital-duck/app-graph) | `app-graph` | demo | migrated from repo-local OpenSpec |
 | [graflang](https://github.com/digital-duck/graflang) | `graflang` | demo |  |
 | [work-graph](https://github.com/digital-duck/work-graph) | `work-graph` | demo | its OpenSpec reader understands this layout |
-| this repo (`graph_store/`) | `graph_store` / id `graph-store` | tooling | changes to the tooling |
+| this repo (`openspec_store/`) | `openspec_store` / id `openspec-store` | tooling | changes to the tooling |
 <!-- registry:end -->
 
-The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `graph_store`, id `graph-store`).
+The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).
 
 ## Layout
 
@@ -40,8 +40,8 @@ openspec-store/                      this checkout (a git repo; not an OpenSpec 
       changes/
         <change>/                      active changes
         archive/<date>-<change>/
-  graph_store/                       the tooling, and its own store (id graph-store)
-    src/graph_store/ skills/ tests/ docs/ pyproject.toml README.md
+  openspec_store/                       the tooling, and its own store (id openspec-store)
+    src/openspec_store/ skills/ tests/ docs/ pyproject.toml README.md
     openspec/ .openspec-store/         changes to the tooling
   README.md  LICENSE  .gitignore
 ```
@@ -81,7 +81,7 @@ cd ~/openspec/openspec-store
 for r in app-graph graflang work-graph zinet; do
   openspec store register "$r" --id "$r"
 done
-openspec store register graph_store --id graph-store     # the tooling's own store (folder and id differ)
+openspec store register openspec_store --id openspec-store     # the tooling's own store (folder and id differ)
 openspec store list                                       # five stores, each at ~/openspec/openspec-store/<folder>
 ```
 
@@ -105,9 +105,9 @@ the checkout root is not one.
 
 ## Tooling
 
-The `graph-store` command, the Claude Code skill (`graph-store`), the search page and their tests live in
-[`graph_store/`](graph_store/README.md): install the skill with `graph-store install-skill`, check the machine with
-`graph-store status`, and search every store with `graph-store ui`. The skill teaches Claude Code the naming and commit rules in this
+The `openspec-store` command, the Claude Code skill (`openspec-store`), the search page and their tests live in
+[`openspec_store/`](openspec_store/README.md): install the skill with `openspec-store install-skill`, check the machine with
+`openspec-store status`, and search every store with `openspec-store ui`. The skill teaches Claude Code the naming and commit rules in this
 file, so a session in any integrated repo knows how to add a change to its store.
 
 ## Working rules
