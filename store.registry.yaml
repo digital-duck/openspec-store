@@ -16,3 +16,9 @@ stores:
   name: notes
   url: https://github.com//digital-duck/notes
   status: integrated
+- id: zinet
+  folder: zinet
+  name: zinet
+  url: https://github.com/digital-duck/zinet
+  status: integrated / improved
+  notes: the `graph.yaml` format shared by the others

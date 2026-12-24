@@ -22,6 +22,7 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 |---|---|---|---|
 | this repo (`openspec_store/`) | `openspec_store` / id `openspec-store` | tooling | changes to the tooling |
 | [notes](https://github.com//digital-duck/notes) | `notes` | integrated |  |
+| [zinet](https://github.com/digital-duck/zinet) | `zinet` | integrated / improved | the `graph.yaml` format shared by the others |
 <!-- registry:end -->
 
 The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).
