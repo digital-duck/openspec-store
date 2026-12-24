@@ -7,7 +7,8 @@ This checkout holds:
 
 - `openspec_store/`: the tooling. The `openspec-store` command, the Claude Code skill, and a search page over every store. It is also
   what [openspec-ui](https://github.com/digital-duck/openspec-ui) needs to list repos and write roadmaps.
-- four demo stores, `zinet`, `graflang`, `app-graph` and `work-graph`, real specs and changes you can read and run the tools against.
+- the stores of repos that are public, one folder each, listed in the table below. A store gets here from a private checkout with
+  `openspec-store publish <id>`, which checks that the code repo is public and that the store holds nothing private.
 
 It is a container, not a store itself. To use it for your own repos, keep your own checkout (private, if you like), add a folder per
 repo as described under [Using the store](#using-the-store), and install the tooling from here.
@@ -19,11 +20,8 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 <!-- registry:begin (generated from store.registry.yaml by `openspec-store registry`; edit the yaml, not this table) -->
 | Repo | Store folder / id | Status | Notes |
 |---|---|---|---|
-| [zinet](https://github.com/digital-duck/zinet) | `zinet` | demo | the `graph.yaml` format shared by the others |
-| [app-graph](https://github.com/digital-duck/app-graph) | `app-graph` | demo | migrated from repo-local OpenSpec |
-| [graflang](https://github.com/digital-duck/graflang) | `graflang` | demo |  |
-| [work-graph](https://github.com/digital-duck/work-graph) | `work-graph` | demo | its OpenSpec reader understands this layout |
 | this repo (`openspec_store/`) | `openspec_store` / id `openspec-store` | tooling | changes to the tooling |
+| [notes](https://github.com//digital-duck/notes) | `notes` | integrated |  |
 <!-- registry:end -->
 
 The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).
@@ -78,11 +76,11 @@ On each machine, once. Every store is registered separately, and the path is the
 ```bash
 git clone git@github.com:digital-duck/openspec-store.git ~/openspec/openspec-store
 cd ~/openspec/openspec-store
-for r in app-graph graflang work-graph zinet; do
+for r in <repo> <repo>; do                                  # each store folder listed in the table above
   openspec store register "$r" --id "$r"
 done
 openspec store register openspec_store --id openspec-store     # the tooling's own store (folder and id differ)
-openspec store list                                       # five stores, each at ~/openspec/openspec-store/<folder>
+openspec store list                                       # each store at ~/openspec/openspec-store/<folder>
 ```
 
 Registering `~/openspec/openspec-store` itself would point an id at the container, which holds no `openspec/` folder; use
