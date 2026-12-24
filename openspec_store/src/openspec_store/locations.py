@@ -39,6 +39,13 @@ def record(checkout: Path, store_id: str, repo: Path) -> None:
     write_atomically(checkout / FILE, HEADER + yaml.safe_dump({"locations": found}, sort_keys=True, allow_unicode=True))
 
 
+def forget(checkout: Path, store_id: str) -> None:
+    """Drop the store's recorded code folder; nothing is written when there is none."""
+    found = load(checkout)
+    if found.pop(store_id, None) is not None:
+        write_atomically(checkout / FILE, HEADER + yaml.safe_dump({"locations": found}, sort_keys=True, allow_unicode=True))
+
+
 def is_url(value: str) -> bool:
     """A URL with a scheme, or git's `user@host:path` form. Anything else is a folder."""
     return bool(re.match(r"[a-z][a-z0-9+.-]*://", value, re.I) or re.match(r"[\w.-]+@[\w.-]+:", value))
@@ -74,10 +81,29 @@ def _git(cwd: Path, *args: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def _identity(url: str) -> tuple[str, str]:
+    """(host, path) of a repo URL, so the https, ssh and `user@host:path` forms of one repo compare equal.
+
+    The scheme, user, password, port, a trailing slash and `.git` do not say which repo it is. The host is lower-cased; the path
+    is not, because a server may tell `O/R` from `o/r`.
+    """
+    url = url.strip()
+    scp = re.fullmatch(r"(?:[^@/\s]+@)?([^:/\s]+):(?!//)(.+)", url) if "://" not in url else None
+    if scp:
+        host, path = scp.group(1), scp.group(2)
+    else:
+        parts = urlsplit(url)
+        host, path = parts.hostname or "", parts.path
+    return host.lower(), path.strip("/").removesuffix(".git").strip("/")
+
+
 def _same(a: str, b: str) -> bool:
-    def norm(url: str) -> str:
+    ida, idb = _identity(a), _identity(b)
+    if ida[0] and idb[0]:  # two URLs with a host: the repo is host and path, in any form
+        return ida == idb and bool(ida[1])
+    def plain(url: str) -> str:  # a folder or file:// URL has no host: compare as written, minus credentials, slash and `.git`
         return without_credentials(url).rstrip("/").removesuffix(".git")
-    return norm(a) == norm(b)
+    return plain(a) == plain(b) and bool(plain(a))
 
 
 def already_cloned(url: str, target: Path) -> bool:

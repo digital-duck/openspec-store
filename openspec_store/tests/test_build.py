@@ -108,3 +108,19 @@ def test_real_workgraph_build_of_per_repo_stores(tmp_path):
     from workgraph import query
     caps = {d["doc_id"]: d.get("repo") for _, d in query.load_graph(info.path).nodes(data=True) if d.get("kind") == "capability"}
     assert caps == {"alpha/greeting": "alpha", "beta/clock": "beta"}
+
+
+@pytest.mark.parametrize("change", ["removed", "added"])
+def test_a_removed_or_added_store_makes_the_graph_stale(tmp_path, change):
+    root, b = per_repo_store(tmp_path), fake()
+    info = build.ensure_graph(root, cache=tmp_path / "c", builder=b)
+    assert not build.is_stale(root, info.path)
+    if change == "removed":
+        (root / "ARCHIVE").mkdir()
+        (root / "beta").rename(root / "ARCHIVE" / "2026-01-01-beta")    # no file gets newer
+    else:
+        (root / "gamma" / "openspec").mkdir(parents=True)
+    assert build.is_stale(root, info.path)
+    assert build.ensure_graph(root, cache=tmp_path / "c", builder=b).rebuilt
+    assert b.calls[-1] == [root / n for n in (["alpha"] if change == "removed" else ["alpha", "beta", "gamma"])]
+    assert not build.is_stale(root, info.path)

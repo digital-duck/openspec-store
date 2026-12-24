@@ -3,7 +3,9 @@
     openspec-store install-skill     put the skill in ~/.claude/skills (a symlink into the store checkout when one is registered)
     openspec-store status            say whether openspec, the store and the skill are in place
     openspec-store register          add a code repo (folder or URL) to the store and record where its code is
+    openspec-store register --id ID --remove   unregister a store and move it to ARCHIVE/
     openspec-store locations         list each store and where its code is
+    openspec-store publish           move a store to another checkout (the public one), after checking it
     openspec-store roadmap           write a repo's roadmap (openspec/roadmap.graph.yaml)
     openspec-store ui                open the search page over the store (needs `pip install openspec-store[ui]`)
 """
@@ -20,7 +22,7 @@ from pathlib import Path
 
 import click
 
-from . import __version__, locations, registry as store_registry, register as reg, repo as repos
+from . import __version__, locations, publish as pub, registry as store_registry, register as reg, repo as repos
 
 SKILL = "openspec-store"
 STORE_ID = "openspec-store"
@@ -177,36 +179,54 @@ def status(skills_dir: Path | None) -> None:
         raise SystemExit(1)
 
 
-def registered_stores() -> dict[str, Path]:
+def registered_stores(strict: bool = False) -> dict[str, Path]:
+    """Store id -> folder. If openspec cannot be asked: empty, or an error when `strict`."""
     try:
         done = subprocess.run(["openspec", "store", "list", "--json"], capture_output=True, text=True, timeout=30)
         stores = json.loads(done.stdout).get("stores", [])
-    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError) as e:
+        if strict:
+            raise click.ClickException(f"cannot list the registered stores (`openspec store list --json`): {e}") from None
         return {}
     return {s["id"]: Path(s["root"]) for s in stores if s.get("id") and s.get("root")}
 
 
 @main.command("register")
-@click.argument("repo")
+@click.argument("repo", required=False)
 @click.option("--id", "store_id", default=None, help="Store id (default: the repo's `store:` line, else its folder name lower-cased: SPL.py -> spl-py).")
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout that holds the repo stores (default: the parent of the registered openspec-store folder).")
 @click.option("--status", default=None, help="Status in the registry and the README table (default: integrated for a new entry, unchanged otherwise).")
-@click.option("--notes", default="", help="A note for the registry and the README table.")
+@click.option("--notes", default=None, help="A note for the registry and the README table.")
+@click.option("--remove", is_flag=True, help="Unregister the store named by --id and move its folder to ARCHIVE/ (takes no REPO).")
 @click.option("--dry-run", is_flag=True, help="Say what would happen and change nothing.")
-def register(repo: str, store_id: str | None, store_path: Path | None, status: str, notes: str, dry_run: bool) -> None:
+def register(repo: str | None, store_id: str | None, store_path: Path | None, status: str | None, notes: str | None,
+             remove: bool, dry_run: bool) -> None:
     """Register REPO, a folder or a git URL, as a store and record where its code is.
 
     A URL is first cloned under $OPENSPEC_UI_WORKTREE_DIR (default ~/openspec/worktree). Creates <checkout>/<id>, registers it
     with openspec, moves local capabilities and changes (names kept), and replaces the repo's openspec/config.yaml with the
     `store:` pointer. Adds the repo to store.registry.yaml and the README table. A repo that is already registered only gets its
     location recorded. Commits nothing: review, then commit the store before the repo.
+
+    With --id ID --remove it does the reverse: unregisters the store, moves its folder to <checkout>/ARCHIVE/<date>-<id>/,
+    drops it from the registry, README table and locations, and gives the code repo its config.yaml back. Nothing is deleted.
     """
-    stores = registered_stores()
+    if remove:
+        if not store_id:
+            raise click.UsageError("--remove needs --id")
+        if repo is not None or status is not None or notes is not None:
+            raise click.UsageError("--remove takes no REPO, --status or --notes")
+    elif repo is None:
+        raise click.UsageError("Missing argument 'REPO'.")
+    stores = registered_stores(strict=True) if remove else registered_stores()
     checkout = store_path or (stores[STORE_ID].parent if STORE_ID in stores else None)
     if checkout is None:
         raise click.ClickException("no openspec-store checkout is registered; pass --store PATH or run `openspec store register PATH`")
     checkout = checkout.resolve()
+    if remove:
+        _remove_store(store_id, checkout, stores, dry_run)
+        return
     if store_id:
         reg.check_id(store_id)
     locations.load(checkout)                        # a broken file stops us before anything changes
@@ -241,7 +261,7 @@ def register(repo: str, store_id: str | None, store_path: Path | None, status: s
         click.echo("move  : nothing (no local specs or changes)")
     entry = {"id": store_id, "folder": store_id, "name": p.repo.name, "url": store_registry.remote_url(p.repo),
              "status": status or ("" if store_id in {e["id"] for e in store_registry.load(p.folder.parent)} else "integrated"),
-             "notes": notes}
+             "notes": notes or ""}
     click.echo(f"registry: {store_registry.FILE} gets an entry for {store_id!r}")
     if dry_run:
         click.echo("dry run: nothing changed")
@@ -259,6 +279,74 @@ def register(repo: str, store_id: str | None, store_path: Path | None, status: s
                f"then {p.repo}. Names inside migrated files that cite old local paths may need fixing.")
     if not ok:
         raise SystemExit(1)
+
+
+def _remove_store(store_id: str, checkout: Path, stores: dict[str, Path], dry_run: bool) -> None:
+    r = reg.plan_removal(store_id, checkout, stores)
+    click.echo(f"store   : {store_id}  ({r.folder}){'' if r.registered else '  (not registered on this machine)'}")
+    click.echo(f"archive : {r.target}")
+    if r.repo:
+        click.echo(f"restore : {r.repo / 'openspec' / 'config.yaml'}")
+    else:
+        click.echo(f"warning : config not restored: {r.skipped}", err=True)
+    if dry_run:
+        if r.repo:
+            click.echo("".join(f"    {line}\n" for line in r.config_text.splitlines()), nl=False)
+        click.echo("dry run: nothing changed")
+        return
+    done, failed = reg.apply_removal(r)
+    for line in done:
+        click.echo(line)
+    click.echo(f"Next: commit the store ({checkout}) first: {r.folder.name}/ is now {r.target.relative_to(checkout)}/."
+               + (f" Then commit config.yaml in {r.repo}; it has no specs or changes, those are in the archive." if r.repo else "")
+               + f" Other machines that registered it: openspec store unregister {store_id}")
+    if failed:
+        raise click.ClickException("the store is archived, but these steps failed and are left to do:\n  " + "\n  ".join(failed))
+
+
+@main.command("publish")
+@click.argument("store_id")
+@click.option("--from", "from_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
+              help="The checkout the store is in (default: where `openspec store list` has it).")
+@click.option("--to", "to_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
+              help="The checkout to move it to (default: the one holding the registered openspec-store folder).")
+@click.option("--check", is_flag=True, help="Run the checks (refusals, repo visibility, audit) and change nothing.")
+@click.option("--dry-run", is_flag=True, help="Run the checks, say every step, and change nothing.")
+@click.option("--force", is_flag=True, help="Go on although the repo is not public or the audit found something. Refusals still stop it.")
+@click.option("--no-commit", is_flag=True, help="Leave the changes staged in both checkouts instead of committing them.")
+def publish_cmd(store_id: str, from_path: Path | None, to_path: Path | None, check: bool, dry_run: bool, force: bool,
+                no_commit: bool) -> None:
+    """Move the store STORE_ID to another checkout, if its code repo is public and the store holds nothing private.
+
+    Checks first: nothing in the way (the target lacks the store, the source store has no uncommitted changes), the code repo is
+    public (asked of `gh`), and an audit of the store's files (credentials, home paths, personal emails, private repos).
+    Then the store's folder is copied to the target, registered there, archived in the source under ARCHIVE/, the two registries
+    and README tables are updated, and each checkout gets one commit (none with --no-commit). It never pushes. If a step fails,
+    the steps already done are undone.
+    """
+    plan = pub.make_plan(store_id, registered_stores(), from_path, to_path)
+    report = pub.check(plan, force=force)
+    for line in report.lines():
+        click.echo(line)
+    if force and (report.findings or report.visibility is None):
+        click.echo("note      : --force given: the visibility check and the audit do not stop this")
+    if check and not dry_run:
+        raise SystemExit(0 if report.ok else 1)
+    if dry_run:
+        for line in pub.steps(plan, has_location=store_id in locations.load(plan.source), forced=force):
+            click.echo(("would " if report.ok else "would (blocked above) ") + line)
+        click.echo("dry run: nothing changed")
+        raise SystemExit(0 if report.ok else 1)
+    if not report.ok:
+        raise SystemExit(1)
+    note = ""
+    if force:
+        note = (f"Published with --force: the visibility check was skipped and {len(report.findings)} audit finding(s) were let through.")
+    for line in pub.apply(plan, commit=not no_commit, forced_note=note):
+        click.echo(line if line.startswith("warning:") else f"done      : {line}")
+    click.echo(f"published : {store_id} ({plan.source.name} -> {plan.target.name})" + ("; changes are staged, not committed" if no_commit else ""))
+    click.echo(f"Next: push both checkouts (`git -C {plan.target} push`, `git -C {plan.source} push`); nothing was pushed. On another machine, pull "
+               f"both and run `openspec store unregister {store_id}` then `openspec store register {plan.dst_dir} --id {store_id}`.")
 
 
 @main.command("registry")

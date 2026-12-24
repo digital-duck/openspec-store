@@ -6,11 +6,18 @@ import re
 import shutil
 import subprocess
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import click
+import yaml
+
+from . import locations, registry
 
 POINTER = "store: {id}\n\nschema: spec-driven\n"
+TOOLING_ID = "openspec-store"          # the tooling's own store: it is never removed or published
+ARCHIVE = "ARCHIVE"
+ENTRY_FILE = "registry-entry.yaml"
 
 
 def default_id(repo: Path) -> str:
@@ -156,3 +163,119 @@ def apply(p: Plan, register: bool = True) -> list[str]:
 def validate(p: Plan) -> tuple[bool, str]:
     done = _run(["openspec", "validate", "--all", "--strict"], p.folder)
     return done.returncode == 0, (done.stdout + done.stderr).strip()
+
+
+# --- removal: `register --id ID --remove` -----------------------------------------------------------------------------------------
+# move_to_archive, save_entry and drop_registry_entry are shared with `publish`, which archives a store the same way.
+
+def move_to_archive(folder: Path, target: Path) -> None:
+    """Move the store folder to `target` (ARCHIVE/<date>-<id>/) with every file, untracked ones too. A plain rename, never a delete."""
+    target.parent.mkdir(exist_ok=True)
+    folder.rename(target)
+
+
+def save_entry(target: Path, entry: dict, extra: dict | None = None) -> None:
+    """Keep the store's registry entry (no local path) in the archived folder."""
+    (target / ENTRY_FILE).write_text(yaml.safe_dump({**entry, **(extra or {})}, sort_keys=False, allow_unicode=True))
+
+
+def drop_registry_entry(checkout: Path, store_id: str) -> str:
+    """Take the store out of the registry and the README table; returns what happened to the table (`updated`, `no markers`, ...)."""
+    stores = [e for e in registry.load(checkout) if e["id"] != store_id]
+    registry.save(checkout, stores)
+    return registry.update_readme(checkout, stores)
+
+
+@dataclass
+class Removal:
+    store_id: str
+    checkout: Path
+    folder: Path                       # <checkout>/<folder>, the store to archive
+    target: Path                       # <checkout>/ARCHIVE/<date>-<id>
+    entry: dict | None                 # its registry entry
+    registered: bool                   # OpenSpec on this machine lists it
+    repo: Path | None = None           # the code repo whose config gets restored
+    config_text: str = ""              # what it gets
+    skipped: str = ""                  # why no config is restored
+
+
+def plan_removal(store_id: str, checkout: Path, registered: dict[str, Path]) -> Removal:
+    """Check that the store can be archived and read all that is needed; changes nothing."""
+    check_id(store_id)
+    if store_id == TOOLING_ID:
+        raise click.ClickException(f"{TOOLING_ID!r} is the tooling itself and cannot be removed")
+    entry = next((e for e in registry.load(checkout) if e["id"] == store_id), None)
+    folder = checkout / str((entry or {}).get("folder") or store_id)
+    meta = folder / ".openspec-store" / "store.yaml"
+    declared = re.search(r"^id:\s*(\S+)", meta.read_text(), re.M) if meta.is_file() else None
+    tooling = registered.get(TOOLING_ID)
+    if (folder.parent != checkout or folder.name in ("..", ARCHIVE) or folder.is_symlink() or not (folder / "openspec").is_dir()
+            or (declared and declared.group(1) != store_id) or (tooling and folder.resolve() == tooling.resolve())):
+        raise click.ClickException(f"no store folder for {store_id!r} in {checkout}")
+    if store_id in registered and registered[store_id].resolve() != folder.resolve():
+        raise click.ClickException(f"store id {store_id!r} is registered at {registered[store_id]}, not at {folder}")
+    target = checkout / ARCHIVE / f"{date.today().isoformat()}-{store_id}"
+    if target.exists() or target.is_symlink():
+        raise click.ClickException(f"{target} already exists; move it away first")
+    r = Removal(store_id, checkout, folder, target, entry, store_id in registered)
+
+    recorded = locations.load(checkout).get(store_id)
+    if not recorded:
+        r.skipped = "no code location is recorded"
+    elif not Path(recorded).is_dir():
+        r.skipped = f"the code folder {recorded} is missing"
+    elif pointed_at(Path(recorded)) != store_id:
+        r.skipped = f"{recorded} has no `store: {store_id}` line"
+    else:
+        r.repo = Path(recorded)
+        config = folder / "openspec" / "config.yaml"
+        r.config_text = (_without_store_line(config.read_text()) if config.is_file() else "") or "schema: spec-driven\n"
+    return r
+
+
+def apply_removal(r: Removal) -> tuple[list[str], list[str]]:
+    """Archive the store; return (messages, steps that failed after the move). Nothing is deleted or committed."""
+    out: list[str] = []
+    failed: list[str] = []
+    if r.registered:
+        done = _run(["openspec", "store", "unregister", r.store_id], r.checkout)     # never `store remove`: it deletes
+        if done.returncode:
+            raise click.ClickException(f"openspec store unregister failed: {(done.stderr or done.stdout).strip()}")
+        out.append(f"unregistered store {r.store_id!r}")
+    try:
+        move_to_archive(r.folder, r.target)
+    except OSError as e:
+        state = "nothing was changed"
+        if r.registered:
+            done = _run(["openspec", "store", "register", str(r.folder), "--id", r.store_id], r.checkout)
+            if done.returncode:
+                state = f"register it again with: openspec store register {r.folder} --id {r.store_id}"
+        raise click.ClickException(f"cannot move {r.folder} to {r.target}: {e}; {state}") from None
+    out.append(f"archived {r.folder} -> {r.target}")
+
+    def drop_entry() -> str:
+        if r.entry is None:
+            return f"{registry.FILE} had no entry for {r.store_id!r}"
+        save_entry(r.target, r.entry)
+        outcome = drop_registry_entry(r.checkout, r.store_id)
+        return f"registry: removed from {registry.FILE}; README table {outcome}"
+
+    def drop_location() -> str:
+        locations.forget(r.checkout, r.store_id)
+        return f"location: removed from {locations.FILE}"
+
+    def restore_config() -> str:
+        config = r.repo / "openspec" / "config.yaml"
+        config.write_text(r.config_text)
+        return f"restored {config}"
+
+    steps = [(f"update {registry.FILE} and the README table", drop_entry),
+             (f"remove {r.store_id!r} from {locations.FILE}", drop_location)]
+    if r.repo:
+        steps.append((f"restore {r.repo / 'openspec' / 'config.yaml'} from {r.target / 'openspec' / 'config.yaml'}", restore_config))
+    for label, step in steps:
+        try:
+            out.append(step())
+        except (OSError, click.ClickException) as e:
+            failed.append(f"{label}: {e}")
+    return out, failed

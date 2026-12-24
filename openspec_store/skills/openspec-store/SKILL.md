@@ -91,3 +91,17 @@ openspec-store status                         # openspec, store and skill all in
 `openspec-store install-skill --force` replaces an existing copy; `--mode copy` copies instead of linking. Without the CLI:
 `ln -sfn ~/openspec/openspec-store/openspec_store/skills/openspec-store ~/.claude/skills/openspec-store` (remove a real directory at that path first).
 The skill's source of truth is `openspec_store/skills/openspec-store/SKILL.md` in the store repo: edit it there, commit and push it with the store.
+
+## 7. Removing a repo, or moving it to the public checkout
+
+`openspec-store register --id <repo> --remove` (add `--dry-run` first) unregisters the store, moves its folder to
+`ARCHIVE/<date>-<repo>/` in the checkout, drops it from the registry, README table and locations, and restores the code repo's
+`openspec/config.yaml` from the store's, without the `store:` line. Specs and changes stay in the archive. Ask the user before
+running it without `--dry-run`. Never use `openspec store remove`: it deletes the folder.
+
+It commits nothing: commit the store first, then the code repo. On other machines, after pulling: `openspec store unregister <repo>`.
+To restore by hand: move the folder back to `<checkout>/<repo>/`, delete its `registry-entry.yaml`, run
+`openspec-store register <code-repo> --id <repo>`, and `openspec store register <repo> --id <repo>` if `openspec store list` lacks it.
+
+To move a store to the public checkout instead, use `openspec-store publish <repo> --check`, then `--dry-run`, then run it. It only
+publishes the store of a public repo, audits the files, and keeps the code repo's `store:` line (see the README, "Publishing a store").

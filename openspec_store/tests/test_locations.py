@@ -2,6 +2,7 @@ import json
 import subprocess
 from pathlib import Path
 
+import click
 import pytest
 from click.testing import CliRunner
 
@@ -232,3 +233,39 @@ def test_an_origin_with_a_token_does_not_reach_the_registry(env, tmp_path):
     git(repo, "remote", "add", "origin", "https://s3cret@github.com/o/demo.git")
     result = run("register", str(repo))
     assert result.exit_code == 0 and "s3cret" not in (checkout / registry.FILE).read_text(), result.output
+
+
+@pytest.mark.parametrize("a, b", [
+    ("https://github.com/o/r", "git@github.com:o/r.git"),
+    ("https://github.com/o/r.git", "ssh://git@github.com/o/r"),
+    ("https://user:tok@github.com/o/r/", "git@github.com:o/r.git"),
+    ("ssh://git@github.com:22/o/r.git", "https://GitHub.com/o/r"),
+    ("git@github.com:o/r.git", "git@github.com:o/r"),
+    ("https://gitlab.example.com/group/sub/r.git", "git@gitlab.example.com:group/sub/r.git"),
+])
+def test_the_forms_of_one_repo_url_are_the_same_repo(a, b):
+    assert locations._same(a, b) and locations._same(b, a)
+
+
+@pytest.mark.parametrize("a, b", [
+    ("https://github.com/o/r", "git@github.com:o/other.git"),
+    ("https://github.com/o/r", "git@github.com:p/r.git"),
+    ("https://github.com/o/r", "git@gitlab.com:o/r.git"),
+    ("https://github.com/o/r", "https://github.com/O/r"),
+    ("https://github.com/o/r", ""),
+    ("", ""),
+])
+def test_different_repos_are_not_the_same(a, b):
+    assert not locations._same(a, b)
+
+
+def test_a_clone_made_over_https_is_found_when_registered_by_its_ssh_url(tmp_path, monkeypatch):
+    base = tmp_path / "wt"
+    monkeypatch.setenv(locations.CLONE_DIR_VAR, str(base))
+    target = base / "demo"
+    target.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(target)], check=True)
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/o/demo"], cwd=target, check=True)
+    assert locations.already_cloned("git@github.com:o/demo.git", target)
+    with pytest.raises(click.ClickException, match="not a clone of"):
+        locations.already_cloned("git@github.com:o/other.git", target)

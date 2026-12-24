@@ -86,7 +86,7 @@ def update_readme(checkout: Path, stores: list[dict]) -> str:
     if not readme.is_file():
         return "no README.md"
     text = readme.read_text()
-    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
+    pattern = re.compile(r"<!-- registry:begin\b[^>]*-->.*?" + re.escape(END), re.S)      # any wording after `registry:begin`: the old tool's too
     if not pattern.search(text):
         return "no markers"
     new = pattern.sub(lambda _: f"{BEGIN}\n{table(stores)}\n{END}", text)

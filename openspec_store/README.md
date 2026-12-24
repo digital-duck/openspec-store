@@ -136,6 +136,64 @@ code repo, so no code commit names a change the remote lacks. Other machines reg
 
 No `openspec init` is needed in the repo: the skills are global.
 
+## Removing a repo
+
+`openspec-store register --id <store-id> --remove` is the reverse of `register`. It unregisters the store with `openspec` (never
+`openspec store remove`, which deletes the folder), moves the store's folder to `<checkout>/ARCHIVE/<date>-<id>/` with all its files
+and a copy of its registry entry, removes it from `store.registry.yaml`, the README table and `repo.locations.yaml`, and gives the
+code repo its `openspec/config.yaml` back (the store's, without the `store:` line). Specs and changes stay in the archive. It commits
+nothing.
+
+```bash
+openspec-store register --id notes --remove --dry-run     # the archive folder and the config it would restore; nothing changes
+openspec-store register --id notes --remove
+```
+
+It stops before changing anything for an unknown id, the tooling store, an id registered at another folder, or an archive folder that
+already exists. If the code repo is not recorded, is missing, or does not point at the store, the store is still archived and a warning
+says the config was not restored. Commit the store first, then the code repo; on other machines, after pulling, run
+`openspec store unregister <id>`. To restore by hand: move the folder back, delete its `registry-entry.yaml`, and run
+`openspec-store register <code-repo> --id <id>`. `publish` archives a store the same way, but leaves the code repo's `store:` line alone.
+
+## Publishing a store
+
+A private checkout holds the stores of every repo; the public one should hold only the stores of **public** repos.
+`openspec-store publish <id>` **moves** a store from one checkout to the other. It is a move, not a copy: `openspec store register`
+gives an id one path per machine, so the store is live in one checkout only. The id stays the same, so the code repo's `store:` line
+needs no edit.
+
+```bash
+openspec-store publish zinet --check        # run the checks only; exit 1 if any would stop a publish
+openspec-store publish zinet --dry-run      # the checks, then every step it would take; nothing is written
+openspec-store publish zinet                # do it
+```
+
+The source is the checkout where `openspec store list` has the id and the target is the one that holds the registered
+`openspec-store` folder; `--from PATH` and `--to PATH` override either. Before it changes anything it checks, and reports together:
+
+| Check | Stops the publish when |
+|---|---|
+| Nothing in the way | the id is the tooling, the source and target are the same checkout, the store folder or its registry entry is missing, the target already has the folder or entry, the store has **uncommitted changes**, or either checkout is not a git checkout with a registry |
+| The code repo is public | `gh repo view <url>` says it is private or internal, the registry entry has no `url`, or `gh` is missing or fails (it never reads "unknown" as public) |
+| Audit of the store's files | a text file, `decisions.yaml` included, has a credential (private-key header, token or API key of a well-known provider, bearer token), a home-folder path such as `/home/<name>/`, a personal email (not `noreply`, `example` or `git@host` addresses), or the url or id of another store whose code repo is not public. Each finding is listed as `file:line: kind` |
+
+`--force` skips the visibility check and lets audit findings through, and says so in the output and in both commit messages. It
+never overrides the first check.
+
+Then it copies the store's folder to the target, moves the recorded code folder (`repo.locations.yaml`), registers the id at the
+target, moves the source folder to `ARCHIVE/<date>-<id>/` with a `registry-entry.yaml` (adding `published_to` and `published_on`),
+moves the registry row, regenerates both README tables, and makes **one commit in each checkout**: `<id>: publish: move the store from
+<source>` in the target, `<id>: publish: move the store to <target>` in the source. Only the paths it touched are committed, so other
+uncommitted work stays as it was. `--no-commit` leaves the changes staged instead. **Nothing is pushed**: push both checkouts
+yourself, and on another machine pull both, then `openspec store unregister <id>` and `openspec store register <target>/<folder> --id <id>`.
+
+The target gets the store as it is now, **with no history**: its earlier commits stay in the source checkout. If a step fails the
+steps already done are undone (the copy, the registration, the archive, the registry rows, a commit already made) and the message says
+so; if an undo fails too, the message lists what is left to do by hand.
+
+The audit finds patterns, not meaning. **Skim the store before the first publish**: names, plans or business details it cannot
+recognise are still yours to catch.
+
 ## The `openspec-store` skill and CLI
 
 `openspec_store/skills/openspec-store/SKILL.md` teaches Claude Code the naming and commit rules above, so a session in any integrated repo knows how to

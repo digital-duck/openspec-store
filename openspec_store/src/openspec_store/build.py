@@ -8,6 +8,7 @@ checkout without such folders (the older shared tree) is read as one store. A fa
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -56,8 +57,24 @@ def newest_store_file(store: Path) -> float:
     return max((p.stat().st_mtime for r in store_roots(store) for p in (r / "openspec").rglob("*.md")), default=0.0)
 
 
+STORES_FILE = "stores.json"    # beside graph.json: the store folders it was built from
+
+
+def store_names(store: Path) -> list[str]:
+    return [r.name for r in store_roots(store)]
+
+
+def _built_from(graph: Path) -> list[str] | None:
+    try:
+        return json.loads((graph.parent / STORES_FILE).read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def is_stale(store: Path, graph: Path) -> bool:
-    return not graph.is_file() or newest_store_file(store) > graph.stat().st_mtime
+    """No graph, a store added or removed since it was built, or a store file newer than it."""
+    return (not graph.is_file() or _built_from(graph) != store_names(store)
+            or newest_store_file(store) > graph.stat().st_mtime)
 
 
 def run_workgraph(sources: Sequence[Path], out: Path) -> None:
@@ -79,11 +96,13 @@ def ensure_graph(store: Path, code: Sequence[Path] = (), *, cache: Path | None =
         return BuildInfo(graph, graph.stat().st_mtime)
     graph.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="build-", dir=graph.parent))
+    names = store_names(store)    # before the build, so a store added during it makes the graph stale
     try:
         builder([*store_roots(store), *code], tmp)
         if not (tmp / "graph.json").is_file():
             raise RuntimeError("workgraph build finished without writing graph.json")
         os.replace(tmp / "graph.json", graph)
+        (graph.parent / STORES_FILE).write_text(json.dumps(names))
         return BuildInfo(graph, time.time(), rebuilt=True)
     except (RuntimeError, OSError) as e:
         old = graph if graph.is_file() else None

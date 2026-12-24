@@ -3,7 +3,7 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from openspec_store import cli, register
+from openspec_store import cli, register, registry
 from openspec_store.cli import main
 
 
@@ -148,3 +148,13 @@ def test_tracked_gitkeep_files_do_not_break_the_migration(env):
     result = run(str(repo), "--store", str(checkout))
     assert result.exit_code == 0, result.output + repr(result.exception)
     assert "location: recorded" in result.output and not (repo / "openspec" / "specs").exists()
+
+
+def test_a_new_entry_without_notes_shows_an_empty_cell_not_none(env):
+    checkout, repo, _ = env
+    (checkout / "README.md").write_text(f"# x\n\n{registry.BEGIN}\nold\n{registry.END}\n")
+    assert run(str(repo)).exit_code == 0
+    row = [line for line in (checkout / "README.md").read_text().splitlines() if "open-ui-py" in line][0]
+    assert "None" not in row and row.endswith("| integrated |  |")
+    assert "notes" not in registry.load(checkout)[0]
+    assert CliRunner().invoke(main, ["registry", "--check", "--store", str(checkout)]).exit_code == 0
