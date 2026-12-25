@@ -1,0 +1,101 @@
+decisions:
+- id: b7e616637de84daf8571d03740e6c49f
+  change: app-graph__add-todo-sql-files
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-24T20:39:20+00:00'
+  status: answered
+  conversation: d53b4791-aaa9-4578-857f-b738822802aa
+  questions:
+  - question: The files change is gated on the cloud deploy change, which is 4/11 done (nothing deployed yet). How should
+      I proceed?
+    multiSelect: false
+    options:
+    - label: Stop and wait (Recommended)
+      description: Change no code. Finish the deploy change first, as the proposal says.
+    - label: Build locally now
+      description: 'Override the gate: build and test backend and mobile locally. Volume backup, restore test and runbook
+        tasks stay unticked until deploy is done.'
+    - label: Fix the plan first
+      description: No code yet. Revise the design and specs for the review gaps (attach visibility, missing scenarios) and
+        add the app-graph blueprint patch.
+  - question: Which file kinds should the first version of todo-sql files support?
+    multiSelect: false
+    options:
+    - label: Documents and images (Recommended)
+      description: Smaller files, no streaming or Range. Audio and video become a second change.
+    - label: All four
+      description: Documents, images, audio and video, including Range streaming and playback.
+  - question: Where should the mobile Files screen open from? The tab bar already has four tabs.
+    multiSelect: false
+    options:
+    - label: Header button (Recommended)
+      description: Like Reminders. No new tab.
+    - label: Fifth tab
+      description: Always visible, but the bar gets crowded.
+    - label: More tab
+      description: Move Contacts and Files under a More tab.
+  - question: What size limits should files have (per file / per user)?
+    multiSelect: false
+    options:
+    - label: 25 MB / 500 MB
+      description: The proposed defaults, configurable by server settings. Longer videos will not fit.
+    - label: 100 MB / 2 GB
+      description: Room for short videos; needs a much larger volume than the planned 1 GB.
+  answers:
+    The files change is gated on the cloud deploy change, which is 4/11 done (nothing deployed yet). How should I proceed?: Stop
+      and wait (Recommended)
+    Which file kinds should the first version of todo-sql files support?: Documents and images (Recommended)
+    Where should the mobile Files screen open from? The tab bar already has four tabs.: Header button (Recommended)
+    What size limits should files have (per file / per user)?: 100 MB / 2 GB
+  by: local
+  at: '2026-12-24T20:39:41+00:00'
+- id: 7af51003a7f049bcb593652c288678c1
+  change: app-graph__add-todo-sql-files
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-24T20:43:23+00:00'
+  status: answered
+  conversation: d53b4791-aaa9-4578-857f-b738822802aa
+  questions:
+  - question: What should "go" start? The files change is still gated on the deploy change, so you chose to wait on building
+      it.
+    multiSelect: false
+    options:
+    - label: Fix remaining gaps (Recommended)
+      description: 'Planning only, on the files change: add scenarios for quota, rename, delete and list filters, and the
+        app-graph blueprint patch.'
+    - label: Deploy task 2.2
+      description: 'Work on app-graph__deploy-todo-sql-cloud: write fly.toml and the Litestream backup, then check it locally.
+        Nothing is deployed.'
+    - label: Commit the store
+      description: Commit the five edited planning files in graph-store (and push, as the repo rule says).
+  answers:
+    What should "go" start? The files change is still gated on the deploy change, so you chose to wait on building it.: Fix
+      remaining gaps (Recommended)
+  by: local
+  at: '2026-12-24T20:43:30+00:00'
+- id: 09c53d387e5c4c13bf6fe0263ace3b4c
+  change: app-graph__add-todo-sql-files
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-24T20:43:35+00:00'
+  status: pending
+  conversation: d53b4791-aaa9-4578-857f-b738822802aa
+  questions:
+  - question: 'Should project files follow the notes rule: every member can read them, and the owner or a project manager
+      can change or delete them?'
+    multiSelect: false
+    options:
+    - label: Yes, same as notes (Recommended)
+      description: Consistent with the rest of todo-sql.
+    - label: Members can change too
+      description: Any project member can rename or delete a project file.
+  - question: A writer attaches a personal file to a project task or note. Other members would see it but could not open it.
+      What should the server do?
+    multiSelect: false
+    options:
+    - label: Refuse it (Recommended)
+      description: Only a file in that project can be attached to its tasks and notes.
+    - label: Move file to project
+      description: After a confirmation, the personal file becomes a project file visible to all members.
