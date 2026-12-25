@@ -33,3 +33,8 @@ stores:
   url: https://github.com/digital-duck/app-graph
   status: integrated / improved
   notes: migrated from repo-local OpenSpec
+- id: cve-coder
+  folder: cve-coder
+  name: cve-coder
+  url: https://github.com/digital-duck/cve-coder
+  status: integrated

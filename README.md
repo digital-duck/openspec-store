@@ -31,6 +31,7 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 | [zinet](https://github.com/digital-duck/zinet) | `zinet` | integrated / improved | the `graph.yaml` format shared by the others |
 | [graflang](https://github.com/digital-duck/graflang) | `graflang` | integrated / improved |  |
 | [app-graph](https://github.com/digital-duck/app-graph) | `app-graph` | integrated / improved | migrated from repo-local OpenSpec |
+| [cve-coder](https://github.com/digital-duck/cve-coder) | `cve-coder` | integrated |  |
 <!-- registry:end -->
 
 The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).
