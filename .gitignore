@@ -224,3 +224,6 @@ __marimo__/
 
 # openspec-store: where each repo's code is on this machine
 repo.locations.yaml
+
+# Serena (code-intelligence MCP server): per-machine project config, cache and memories
+.serena/

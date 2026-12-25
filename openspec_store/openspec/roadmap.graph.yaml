@@ -2,6 +2,54 @@
 # repo: openspec-store
 version: '1.0'
 primitives:
+  - id: doc:add-graph-store-shim/design
+    meta:
+      kind: design
+      path: changes/add-graph-store-shim/design.md
+  - id: doc:add-graph-store-shim/proposal
+    meta:
+      kind: proposal
+      path: changes/add-graph-store-shim/proposal.md
+  - id: doc:add-graph-store-shim/specs/graph-store-alias
+    meta:
+      kind: delta
+      path: changes/add-graph-store-shim/specs/graph-store-alias/spec.md
+  - id: doc:add-graph-store-shim/tasks
+    meta:
+      kind: tasks
+      path: changes/add-graph-store-shim/tasks.md
+  - id: doc:add-publish-command/design
+    meta:
+      kind: design
+      path: changes/archive/2026-12-24-add-publish-command/design.md
+  - id: doc:add-publish-command/proposal
+    meta:
+      kind: proposal
+      path: changes/archive/2026-12-24-add-publish-command/proposal.md
+  - id: doc:add-publish-command/specs/store-publish
+    meta:
+      kind: delta
+      path: changes/archive/2026-12-24-add-publish-command/specs/store-publish/spec.md
+  - id: doc:add-publish-command/tasks
+    meta:
+      kind: tasks
+      path: changes/archive/2026-12-24-add-publish-command/tasks.md
+  - id: doc:add-register-remove/design
+    meta:
+      kind: design
+      path: changes/add-register-remove/design.md
+  - id: doc:add-register-remove/proposal
+    meta:
+      kind: proposal
+      path: changes/add-register-remove/proposal.md
+  - id: doc:add-register-remove/specs/repo-unregister
+    meta:
+      kind: delta
+      path: changes/add-register-remove/specs/repo-unregister/spec.md
+  - id: doc:add-register-remove/tasks
+    meta:
+      kind: tasks
+      path: changes/add-register-remove/tasks.md
   - id: doc:add-repo-location/design
     meta:
       kind: design
@@ -67,6 +115,49 @@ primitives:
       kind: tasks
       path: changes/openspec-store__add-search-ui/tasks.md
 concepts:
+  - id: change:add-graph-store-shim
+    label: add-graph-store-shim
+    deps:
+      - doc:add-graph-store-shim/proposal
+      - doc:add-graph-store-shim/design
+      - doc:add-graph-store-shim/tasks
+      - doc:add-graph-store-shim/specs/graph-store-alias
+    meta:
+      kind: change
+      state: active
+      path: changes/add-graph-store-shim
+      tasks:
+        done: 0
+        total: 5
+  - id: change:add-publish-command
+    label: add-publish-command
+    deps:
+      - doc:add-publish-command/proposal
+      - doc:add-publish-command/design
+      - doc:add-publish-command/tasks
+      - doc:add-publish-command/specs/store-publish
+    meta:
+      kind: change
+      state: archived
+      path: changes/archive/2026-12-24-add-publish-command
+      archived_on: '2026-12-24'
+      tasks:
+        done: 16
+        total: 16
+  - id: change:add-register-remove
+    label: add-register-remove
+    deps:
+      - doc:add-register-remove/proposal
+      - doc:add-register-remove/design
+      - doc:add-register-remove/tasks
+      - doc:add-register-remove/specs/repo-unregister
+    meta:
+      kind: change
+      state: complete
+      path: changes/add-register-remove
+      tasks:
+        done: 9
+        total: 9
   - id: change:add-repo-location
     label: add-repo-location
     deps:
@@ -126,6 +217,15 @@ concepts:
       tasks:
         done: 15
         total: 15
+  - id: spec:graph-store-alias
+    label: graph-store-alias
+    deps:
+      - change:add-graph-store-shim
+    meta:
+      kind: spec
+      state: draft
+      modified_by:
+        - add-graph-store-shim
   - id: spec:openspec-store/search-ui
     label: openspec-store/search-ui
     deps:
@@ -153,4 +253,22 @@ concepts:
       kind: spec
       state: published
       path: specs/repo-roadmap/spec.md
+      modified_by: []
+  - id: spec:repo-unregister
+    label: repo-unregister
+    deps:
+      - change:add-register-remove
+    meta:
+      kind: spec
+      state: draft
+      modified_by:
+        - add-register-remove
+  - id: spec:store-publish
+    label: store-publish
+    deps:
+      - change:add-publish-command
+    meta:
+      kind: spec
+      state: published
+      path: specs/store-publish/spec.md
       modified_by: []

@@ -5,16 +5,34 @@ build-backend = "hatchling.build"
 [project]
 name = "openspec-store"
 version = "0.1.0"
-description = "Install and check the openspec-store Claude Code skill for the OpenSpec store shared by the graph repos"
+description = "Keep OpenSpec specs and changes outside your code repos: one store per repo, with register, publish (private to public), roadmap and search commands, and a Claude Code skill"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [{ name = "Gong, Wen" }]
+keywords = ["openspec", "specs", "claude-code", "spec-driven-development", "multi-repo"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Documentation",
+]
 dependencies = ["click>=8.1", "pyyaml>=6", "zinet>=0.4.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 ui = ["streamlit>=1.40", "workgraph"]
+
+[project.urls]
+Homepage = "https://github.com/digital-duck/openspec-store"
+Repository = "https://github.com/digital-duck/openspec-store"
+Issues = "https://github.com/digital-duck/openspec-store/issues"
 
 [project.scripts]
 openspec-store = "openspec_store.cli:main"

@@ -1,4 +1,4 @@
-# openspec-store
+# OpenSpec-Store
 
 Tooling and a worked example for keeping OpenSpec specs and changes **outside** the code repos, in one git repo with **one
 OpenSpec store per code repo**. Each code repo keeps only a pointer (`store: <repo>` in its `openspec/config.yaml`).
@@ -6,9 +6,13 @@ OpenSpec store per code repo**. Each code repo keeps only a pointer (`store: <re
 This checkout holds:
 
 - `openspec_store/`: the tooling. The `openspec-store` command, the Claude Code skill, and a search page over every store. It is also
-  what [openspec-ui](https://github.com/digital-duck/openspec-ui) needs to list repos and write roadmaps.
+  what [openspec-console](https://github.com/digital-duck/openspec-console) needs to list repos and write roadmaps.
 - the stores of repos that are public, one folder each, listed in the table below. A store gets here from a private checkout with
   `openspec-store publish <id>`, which checks that the code repo is public and that the store holds nothing private.
+
+> **Use it with [openspec-console](https://github.com/digital-duck/openspec-console).** `openspec-store` keeps the specs and changes; the openspec-console
+> app shows a repo's roadmap, specs and changes beside a chat with Claude Code, and runs `openspec-store` to list repos and write roadmaps.
+> Install `openspec-console` and it brings `openspec-store`; point it at this checkout (and your private one) with `OPENSPEC_UI_STORE_DIR`.
 
 It is a container, not a store itself. To use it for your own repos, keep your own checkout (private, if you like), add a folder per
 repo as described under [Using the store](#using-the-store), and install the tooling from here.
@@ -107,7 +111,7 @@ the checkout root is not one.
 The `openspec-store` command, the Claude Code skill (`openspec-store`), the search page and their tests live in
 [`openspec_store/`](openspec_store/README.md): install the skill with `openspec-store install-skill`, check the machine with
 `openspec-store status`, and search every store with `openspec-store ui`. The skill teaches Claude Code the naming and commit rules in this
-file, so a session in any integrated repo knows how to add a change to its store.
+file, so a session in any integrated repo knows how to add a change to its store. The details are in [`openspec_store/docs/DEV/store-design.md`](openspec_store/docs/DEV/store-design.md); the companion console is [openspec-console](https://github.com/digital-duck/openspec-console).
 
 ## Working rules
 

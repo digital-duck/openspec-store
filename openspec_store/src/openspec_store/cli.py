@@ -103,7 +103,7 @@ def main() -> None:
     """Install and check the openspec-store Claude Code skill (naming and commit rules for the shared OpenSpec store)."""
 
 
-@main.command("install-skill")
+@main.command("install-skill", short_help='Install the openspec-store skill into Claude Code.')
 @click.option("--mode", type=click.Choice(["auto", "link", "copy"]), default="auto", show_default=True,
               help="link = symlink into the registered store checkout (a git pull updates it); copy = a plain copy. "
                    "auto links when a checkout is registered and copies otherwise.")
@@ -154,7 +154,7 @@ def install_skill(mode: str, skills_dir: Path | None, force: bool, dry_run: bool
     click.echo("Restart Claude Code (or start a new session) so it picks the skill up.")
 
 
-@main.command()
+@main.command(short_help='Check that openspec, the store and the skill are in place.')
 @click.option("--skills-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
               help="Claude Code skills folder (default: ~/.claude/skills, or $CLAUDE_CONFIG_DIR/skills).")
 def status(skills_dir: Path | None) -> None:
@@ -191,7 +191,7 @@ def registered_stores(strict: bool = False) -> dict[str, Path]:
     return {s["id"]: Path(s["root"]) for s in stores if s.get("id") and s.get("root")}
 
 
-@main.command("register")
+@main.command("register", short_help='Register a repo as a store, or unregister it (--remove).')
 @click.argument("repo", required=False)
 @click.option("--id", "store_id", default=None, help="Store id (default: the repo's `store:` line, else its folder name lower-cased: SPL.py -> spl-py).")
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
@@ -304,7 +304,7 @@ def _remove_store(store_id: str, checkout: Path, stores: dict[str, Path], dry_ru
         raise click.ClickException("the store is archived, but these steps failed and are left to do:\n  " + "\n  ".join(failed))
 
 
-@main.command("publish")
+@main.command("publish", short_help='Move a store to another checkout (private <-> public).')
 @click.argument("store_id")
 @click.option("--from", "from_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout the store is in (default: where `openspec store list` has it).")
@@ -349,7 +349,7 @@ def publish_cmd(store_id: str, from_path: Path | None, to_path: Path | None, che
                f"both and run `openspec store unregister {store_id}` then `openspec store register {plan.dst_dir} --id {store_id}`.")
 
 
-@main.command("registry")
+@main.command("registry", short_help='Regenerate the README "Repos" table.')
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout (default: the parent of the registered openspec-store folder).")
 @click.option("--check", is_flag=True, help="Exit 1 if the README table differs from the registry, changing nothing.")
@@ -369,7 +369,7 @@ def registry_cmd(store_path: Path | None, check: bool) -> None:
     click.echo(f"README table {store_registry.update_readme(checkout, stores)} ({len(stores)} stores)")
 
 
-@main.command("locations")
+@main.command("locations", short_help='List each registered store with its folder and code path.')
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout (default: the parent of the registered openspec-store folder).")
 @click.option("--json", "as_json", is_flag=True, help="Print JSON.")
@@ -398,7 +398,7 @@ def locations_cmd(store_path: Path | None, as_json: bool) -> None:
 ROADMAP_FILE = "roadmap.graph.yaml"
 
 
-@main.command()
+@main.command(short_help='Write roadmap.graph.yaml: milestones from milestones.yaml.')
 @click.option("--repo", "value", required=True, help="A registered store id, or the path of a repo that uses OpenSpec.")
 @click.option("--print-path", is_flag=True, help="Print where the roadmap file is (or would be) and write nothing.")
 @click.option("--snapshot", "name", default=None, help="Also keep a dated copy, openspec/roadmaps/<today>-NAME.graph.yaml (never overwritten).")
@@ -446,7 +446,7 @@ def missing_ui_modules() -> list[str]:
     return [m for m in UI_MODULES if importlib.util.find_spec(m) is None]
 
 
-@main.command()
+@main.command(short_help="Search the stores' specs and changes in a browser.")
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout holding the repo stores (default: the parent of the registered openspec-store folder).")
 @click.option("--code", type=click.Path(exists=True, file_okay=False, path_type=Path), multiple=True,

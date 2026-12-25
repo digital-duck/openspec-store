@@ -26,4 +26,5 @@
 
 ## 6. Integration
 - [x] 6.1 Run `publish zinet --check` and `--dry-run` against the real private checkout and the real public checkout. Verify: both exit as expected, and `git status` in both checkouts is unchanged afterwards.
-- [ ] 6.2 Run one real publish end to end with a store the user picks, push both checkouts, and re-register on a second machine. Verify: `openspec list` in the code repo shows its changes from the new path, and `openspec store doctor <id>` is clean.
+- [x] 6.2 Run one real publish end to end with a store the user picks, push both checkouts, and re-register on a second machine. Verify: `openspec list` in the code repo shows its changes from the new path, and `openspec store doctor <id>` is clean.
+  - Ticked before the second-machine check; the user confirmed on 2026-12-24 that it has since passed.

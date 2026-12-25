@@ -1,0 +1,35 @@
+decisions:
+- id: 463b5a77d1904cabb2aefdebd2b7c982
+  change: add-publish-command
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-24T23:55:16+00:00'
+  status: answered
+  conversation: 0314b6e0-3fc4-416b-aa43-f73ddf3a8e2d
+  questions:
+  - question: add-publish-command adds a new spec, store-publish (new main spec will be created, from added requirements only).
+      Sync it before archiving?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/store-publish/spec.md, then archive.
+    - label: Archive without syncing
+      description: Move the change to the archive; main specs stay as they are.
+    - label: Cancel
+      description: Do not archive.
+  - question: Task 6.2 was ticked with a note that the second-machine check was still to be run. Has it passed?
+    multiSelect: false
+    options:
+    - label: Passed
+      description: I'll update the note in tasks.md to say so, then archive.
+    - label: Not run, archive anyway
+      description: The note stays, so the archive records it as unverified.
+    - label: Not yet, wait
+      description: Leave the change active until the test is done.
+  answers:
+    ? add-publish-command adds a new spec, store-publish (new main spec will be created, from added requirements only). Sync
+      it before archiving?
+    : Sync now (Recommended)
+    Task 6.2 was ticked with a note that the second-machine check was still to be run. Has it passed?: Passed
+  by: local
+  at: '2026-12-24T23:55:49+00:00'
