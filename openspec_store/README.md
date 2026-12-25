@@ -1,8 +1,8 @@
 # openspec_store
 
-The tooling for the [openspec-store](https://github.com/digital-duck/openspec-store) checkout: the `openspec-store` command, the Claude Code skill, a search page and the tests. It keeps OpenSpec specs and changes **outside** the code repos, one store per repo.
+`openspec-store` 0.1.0 is on [PyPI](https://pypi.org/project/openspec-store/). The tooling for the [openspec-store](https://github.com/digital-duck/openspec-store) checkout: the `openspec-store` command, the Claude Code skill, a search page and the tests. It keeps OpenSpec specs and changes **outside** the code repos, one store per repo.
 
-> **Use it with [openspec-console](https://github.com/digital-duck/openspec-console).** `openspec-store` manages the stores; the openspec-console app shows a repo's roadmap, specs and changes beside a chat with Claude Code, and runs this command to list repos and write roadmaps. Installing `openspec-console` installs `openspec-store`; with stores in a private and a public checkout, the Console reads both.
+> **Use it with [openspec-console](https://github.com/digital-duck/openspec-console).** `openspec-store` manages the stores; the openspec-console app shows a repo's roadmap, specs and changes beside a chat with Claude Code, and runs this command to list repos and write roadmaps. Installing `openspec-console` ([PyPI](https://pypi.org/project/openspec-console/)) installs `openspec-store`; with stores in a private and a public checkout, the Console reads both.
 
 ## Install
 
