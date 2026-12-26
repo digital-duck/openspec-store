@@ -36,6 +36,7 @@ Issues = "https://github.com/digital-duck/openspec-store/issues"
 
 [project.scripts]
 openspec-store = "openspec_store.cli:main"
+graph-store = "openspec_store.cli:graph_store_main"    # deprecated alias
 
 # The package is src/openspec_store/, so `pip install -e .` works.
 [tool.hatch.build.targets.wheel]

@@ -15,11 +15,27 @@ openspec-store status                  # checks openspec, the store and the skil
 
 `zinet>=0.4.0` is a dependency and installs from PyPI.
 
+## Migrating from graph-store
+
+`openspec-store` replaces the old `graph-store` package, command and skill. The package still provides a `graph-store` command that runs the same CLI and prints a deprecation notice to stderr. **The alias is temporary** and will be removed in a later release. It is not in 0.1.0, so until the next release install from a clone.
+
+On each machine, in the Python environment that has the old package:
+
+```bash
+pip uninstall graph-store                                # first: both packages provide a `graph-store` script
+pip install --force-reinstall -e ./openspec_store        # from a clone; also restores the script if it was already installed
+rm ~/.claude/skills/graph-store                          # the old skill link (`rm -r` if it is a folder)
+openspec-store install-skill                             # then start a new Claude Code session
+openspec-store status                                    # reports anything old that is left
+```
+
+`status` checks for the old package only in its own environment, so with `pipx` check the other environments yourself. openspec-ui already runs `openspec-store` by default. If you set `OPENSPEC_UI_STORE_COMMAND=graph-store`, unset it or change it to `openspec-store`; the alias keeps it working until you do.
+
 ## Commands
 
 | Command | Does |
 |---|---|
-| `openspec-store register <folder-or-url> [--id ID]` | Create the repo's store, move its specs and changes in, point the repo at it. `--dry-run` shows the plan |
+| `openspec-store register [<folder-or-url>] [--id ID]` (no folder: the current one) | Create the repo's store, move its specs and changes in, point the repo at it. `--dry-run` shows the plan |
 | `openspec-store register --id ID --remove` | The reverse: unregister and archive the store, restore the repo's config |
 | `openspec-store publish ID [--check \| --dry-run]` | Move a store from the private checkout to the public one, after checking the code repo is public and the store holds nothing private |
 | `openspec-store locations [--json]` | Each registered store with its code folder |

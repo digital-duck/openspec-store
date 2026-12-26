@@ -33,3 +33,71 @@ decisions:
     Task 6.2 was ticked with a note that the second-machine check was still to be run. Has it passed?: Passed
   by: local
   at: '2026-12-24T23:55:49+00:00'
+- id: 7682244108684e1a9a0cfadd582a1a17
+  change: add-register-remove
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:02:24+00:00'
+  status: answered
+  conversation: e90a2a2e-60ad-4f7d-96d3-676222e0b372
+  questions:
+  - question: add-register-remove has one delta spec, repo-unregister, with no main spec yet (a new one will be created with
+      5 added requirements and a TBD Purpose). Sync it before archiving?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/repo-unregister/spec.md, then archive.
+    - label: Archive without syncing
+      description: Move the change to the archive; main specs stay as they are.
+    - label: Cancel
+      description: Do not archive.
+  answers:
+    ? add-register-remove has one delta spec, repo-unregister, with no main spec yet (a new one will be created with 5 added
+      requirements and a TBD Purpose). Sync it before archiving?
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:02:32+00:00'
+- id: 842f8ca396c84c38a433d41c12c6eb7f
+  change: openspec-store__add-search-ui
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:03:02+00:00'
+  status: answered
+  conversation: afd3c1b6-84c5-482b-8f18-717ff8267853
+  questions:
+  - question: openspec-store__add-search-ui is ready to archive (15/15 tasks done). Its delta spec adds 6 requirements for
+      a new capability, openspec-store/search-ui, which has no main spec yet. Sync it before archiving?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/openspec-store/search-ui/spec.md with the 6 requirements, then archive. The delta
+        has no Purpose, so it gets a TBD placeholder.
+    - label: Archive without syncing
+      description: Move the change to the archive and leave main specs unchanged.
+    - label: Cancel
+      description: Do not archive.
+  answers:
+    ? openspec-store__add-search-ui is ready to archive (15/15 tasks done). Its delta spec adds 6 requirements for a new capability,
+      openspec-store/search-ui, which has no main spec yet. Sync it before archiving?
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:03:06+00:00'
+- id: 9412c77006e542b4956a4fab70836ad7
+  change: add-graph-store-shim
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:07:14+00:00'
+  status: pending
+  conversation: afd3c1b6-84c5-482b-8f18-717ff8267853
+  questions:
+  - question: add-graph-store-shim is ready to archive (5/5 tasks done). Its delta spec adds 4 requirements for a new capability,
+      graph-store-alias, which has no main spec yet. Sync it before archiving?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/graph-store-alias/spec.md with the 4 requirements, then archive. The delta has no
+        Purpose, so it gets a TBD placeholder.
+    - label: Archive without syncing
+      description: Move the change to the archive and leave main specs unchanged.
+    - label: Cancel
+      description: Do not archive.

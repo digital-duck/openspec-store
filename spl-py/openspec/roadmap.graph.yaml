@@ -41,19 +41,19 @@ primitives:
   - id: doc:spl-py__split-spl3-cli/design
     meta:
       kind: design
-      path: changes/spl-py__split-spl3-cli/design.md
+      path: changes/archive/2026-12-25-spl-py__split-spl3-cli/design.md
   - id: doc:spl-py__split-spl3-cli/proposal
     meta:
       kind: proposal
-      path: changes/spl-py__split-spl3-cli/proposal.md
+      path: changes/archive/2026-12-25-spl-py__split-spl3-cli/proposal.md
   - id: doc:spl-py__split-spl3-cli/specs/cli
     meta:
       kind: delta
-      path: changes/spl-py__split-spl3-cli/specs/cli/spec.md
+      path: changes/archive/2026-12-25-spl-py__split-spl3-cli/specs/cli/spec.md
   - id: doc:spl-py__split-spl3-cli/tasks
     meta:
       kind: tasks
-      path: changes/spl-py__split-spl3-cli/tasks.md
+      path: changes/archive/2026-12-25-spl-py__split-spl3-cli/tasks.md
 concepts:
   - id: change:spl-py__fix-failing-tests
     label: spl-py__fix-failing-tests
@@ -95,8 +95,9 @@ concepts:
       - doc:spl-py__split-spl3-cli/specs/cli
     meta:
       kind: change
-      state: complete
-      path: changes/spl-py__split-spl3-cli
+      state: archived
+      path: changes/archive/2026-12-25-spl-py__split-spl3-cli
+      archived_on: '2026-12-25'
       tasks:
         done: 20
         total: 20
@@ -106,9 +107,9 @@ concepts:
       - change:spl-py__split-spl3-cli
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - spl-py__split-spl3-cli
+      state: published
+      path: specs/cli/spec.md
+      modified_by: []
   - id: spec:package-layout
     label: package-layout
     deps:

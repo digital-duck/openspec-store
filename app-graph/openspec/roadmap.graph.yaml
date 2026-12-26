@@ -5,67 +5,67 @@ primitives:
   - id: doc:app-graph__add-archive-gate/design
     meta:
       kind: design
-      path: changes/app-graph__add-archive-gate/design.md
+      path: changes/archive/2026-12-24-app-graph__add-archive-gate/design.md
   - id: doc:app-graph__add-archive-gate/proposal
     meta:
       kind: proposal
-      path: changes/app-graph__add-archive-gate/proposal.md
+      path: changes/archive/2026-12-24-app-graph__add-archive-gate/proposal.md
   - id: doc:app-graph__add-archive-gate/specs/archive-gate
     meta:
       kind: delta
-      path: changes/app-graph__add-archive-gate/specs/archive-gate/spec.md
+      path: changes/archive/2026-12-24-app-graph__add-archive-gate/specs/archive-gate/spec.md
   - id: doc:app-graph__add-archive-gate/tasks
     meta:
       kind: tasks
-      path: changes/app-graph__add-archive-gate/tasks.md
+      path: changes/archive/2026-12-24-app-graph__add-archive-gate/tasks.md
   - id: doc:app-graph__add-scenario-trace/design
     meta:
       kind: design
-      path: changes/app-graph__add-scenario-trace/design.md
+      path: changes/archive/2026-12-24-app-graph__add-scenario-trace/design.md
   - id: doc:app-graph__add-scenario-trace/proposal
     meta:
       kind: proposal
-      path: changes/app-graph__add-scenario-trace/proposal.md
+      path: changes/archive/2026-12-24-app-graph__add-scenario-trace/proposal.md
   - id: doc:app-graph__add-scenario-trace/specs/scenario-trace
     meta:
       kind: delta
-      path: changes/app-graph__add-scenario-trace/specs/scenario-trace/spec.md
+      path: changes/archive/2026-12-24-app-graph__add-scenario-trace/specs/scenario-trace/spec.md
   - id: doc:app-graph__add-scenario-trace/tasks
     meta:
       kind: tasks
-      path: changes/app-graph__add-scenario-trace/tasks.md
+      path: changes/archive/2026-12-24-app-graph__add-scenario-trace/tasks.md
   - id: doc:app-graph__add-tasks-graph/design
     meta:
       kind: design
-      path: changes/app-graph__add-tasks-graph/design.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-graph/design.md
   - id: doc:app-graph__add-tasks-graph/proposal
     meta:
       kind: proposal
-      path: changes/app-graph__add-tasks-graph/proposal.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-graph/proposal.md
   - id: doc:app-graph__add-tasks-graph/specs/tasks-graph
     meta:
       kind: delta
-      path: changes/app-graph__add-tasks-graph/specs/tasks-graph/spec.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-graph/specs/tasks-graph/spec.md
   - id: doc:app-graph__add-tasks-graph/tasks
     meta:
       kind: tasks
-      path: changes/app-graph__add-tasks-graph/tasks.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-graph/tasks.md
   - id: doc:app-graph__add-tasks-md-render/design
     meta:
       kind: design
-      path: changes/app-graph__add-tasks-md-render/design.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-md-render/design.md
   - id: doc:app-graph__add-tasks-md-render/proposal
     meta:
       kind: proposal
-      path: changes/app-graph__add-tasks-md-render/proposal.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-md-render/proposal.md
   - id: doc:app-graph__add-tasks-md-render/specs/tasks-render
     meta:
       kind: delta
-      path: changes/app-graph__add-tasks-md-render/specs/tasks-render/spec.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-md-render/specs/tasks-render/spec.md
   - id: doc:app-graph__add-tasks-md-render/tasks
     meta:
       kind: tasks
-      path: changes/app-graph__add-tasks-md-render/tasks.md
+      path: changes/archive/2026-12-24-app-graph__add-tasks-md-render/tasks.md
   - id: doc:app-graph__add-todo-sql-files/design
     meta:
       kind: design
@@ -364,8 +364,9 @@ concepts:
       - doc:app-graph__add-archive-gate/specs/archive-gate
     meta:
       kind: change
-      state: complete
-      path: changes/app-graph__add-archive-gate
+      state: archived
+      path: changes/archive/2026-12-24-app-graph__add-archive-gate
+      archived_on: '2026-12-24'
       tasks:
         done: 8
         total: 8
@@ -378,8 +379,9 @@ concepts:
       - doc:app-graph__add-scenario-trace/specs/scenario-trace
     meta:
       kind: change
-      state: complete
-      path: changes/app-graph__add-scenario-trace
+      state: archived
+      path: changes/archive/2026-12-24-app-graph__add-scenario-trace
+      archived_on: '2026-12-24'
       tasks:
         done: 8
         total: 8
@@ -392,8 +394,9 @@ concepts:
       - doc:app-graph__add-tasks-graph/specs/tasks-graph
     meta:
       kind: change
-      state: complete
-      path: changes/app-graph__add-tasks-graph
+      state: archived
+      path: changes/archive/2026-12-24-app-graph__add-tasks-graph
+      archived_on: '2026-12-24'
       tasks:
         done: 9
         total: 9
@@ -406,8 +409,9 @@ concepts:
       - doc:app-graph__add-tasks-md-render/specs/tasks-render
     meta:
       kind: change
-      state: complete
-      path: changes/app-graph__add-tasks-md-render
+      state: archived
+      path: changes/archive/2026-12-24-app-graph__add-tasks-md-render
+      archived_on: '2026-12-24'
       tasks:
         done: 9
         total: 9
@@ -661,9 +665,9 @@ concepts:
       - change:app-graph__add-archive-gate
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - app-graph__add-archive-gate
+      state: published
+      path: specs/archive-gate/spec.md
+      modified_by: []
   - id: spec:mobile-auth
     label: mobile-auth
     deps:
@@ -792,27 +796,27 @@ concepts:
       - change:app-graph__add-scenario-trace
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - app-graph__add-scenario-trace
+      state: published
+      path: specs/scenario-trace/spec.md
+      modified_by: []
   - id: spec:tasks-graph
     label: tasks-graph
     deps:
       - change:app-graph__add-tasks-graph
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - app-graph__add-tasks-graph
+      state: published
+      path: specs/tasks-graph/spec.md
+      modified_by: []
   - id: spec:tasks-render
     label: tasks-render
     deps:
       - change:app-graph__add-tasks-md-render
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - app-graph__add-tasks-md-render
+      state: published
+      path: specs/tasks-render/spec.md
+      modified_by: []
   - id: spec:todo-sql-deployment
     label: todo-sql-deployment
     deps:

@@ -8,6 +8,8 @@
     openspec-store publish           move a store to another checkout (the public one), after checking it
     openspec-store roadmap           write a repo's roadmap (openspec/roadmap.graph.yaml)
     openspec-store ui                open the search page over the store (needs `pip install openspec-store[ui]`)
+
+`graph-store` is the deprecated name of this command: same CLI, plus a notice on stderr.
 """
 
 from __future__ import annotations
@@ -15,9 +17,11 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+from importlib import metadata
 from pathlib import Path
 
 import click
@@ -26,6 +30,7 @@ from . import __version__, locations, publish as pub, registry as store_registry
 
 SKILL = "openspec-store"
 STORE_ID = "openspec-store"
+OLD_NAME = "graph-store"      # the former package and skill
 
 
 def claude_skills_dir() -> Path:
@@ -154,6 +159,26 @@ def install_skill(mode: str, skills_dir: Path | None, force: bool, dry_run: bool
     click.echo("Restart Claude Code (or start a new session) so it picks the skill up.")
 
 
+def old_package_installed() -> bool:
+    try:
+        metadata.distribution(OLD_NAME)
+    except metadata.PackageNotFoundError:
+        return False
+    return True
+
+
+def leftovers(skills_dir: Path) -> list[str]:
+    """What is left of the old `graph-store` tooling, each with the command that removes it. Removes nothing."""
+    lines = []
+    if old_package_installed():
+        lines.append(f"old pkg  : {OLD_NAME} is installed; remove it with: pip uninstall {OLD_NAME}")
+    skill = skills_dir / OLD_NAME
+    if skill.is_symlink() or skill.exists():
+        rm = "rm -r" if skill.is_dir() and not skill.is_symlink() else "rm"    # never recurse through a link
+        lines.append(f"old skill: {skill}; remove it with: {rm} {shlex.quote(str(skill))}")
+    return lines
+
+
 @main.command(short_help='Check that openspec, the store and the skill are in place.')
 @click.option("--skills-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
               help="Claude Code skills folder (default: ~/.claude/skills, or $CLAUDE_CONFIG_DIR/skills).")
@@ -175,6 +200,9 @@ def status(skills_dir: Path | None) -> None:
     click.echo(f"skill    : {state}  ({skills_dir / SKILL})")
     ok &= state.endswith("current")
 
+    for line in leftovers(skills_dir):
+        click.echo(line)
+
     if not ok:
         raise SystemExit(1)
 
@@ -192,7 +220,7 @@ def registered_stores(strict: bool = False) -> dict[str, Path]:
 
 
 @main.command("register", short_help='Register a repo as a store, or unregister it (--remove).')
-@click.argument("repo", required=False)
+@click.argument("repo", required=False, metavar="[REPO]")
 @click.option("--id", "store_id", default=None, help="Store id (default: the repo's `store:` line, else its folder name lower-cased: SPL.py -> spl-py).")
 @click.option("--store", "store_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout that holds the repo stores (default: the parent of the registered openspec-store folder).")
@@ -202,7 +230,7 @@ def registered_stores(strict: bool = False) -> dict[str, Path]:
 @click.option("--dry-run", is_flag=True, help="Say what would happen and change nothing.")
 def register(repo: str | None, store_id: str | None, store_path: Path | None, status: str | None, notes: str | None,
              remove: bool, dry_run: bool) -> None:
-    """Register REPO, a folder or a git URL, as a store and record where its code is.
+    """Register REPO, a folder or a git URL (default: the current folder), as a store and record where its code is.
 
     A URL is first cloned under $OPENSPEC_UI_WORKTREE_DIR (default ~/openspec/worktree). Creates <checkout>/<id>, registers it
     with openspec, moves local capabilities and changes (names kept), and replaces the repo's openspec/config.yaml with the
@@ -218,7 +246,7 @@ def register(repo: str | None, store_id: str | None, store_path: Path | None, st
         if repo is not None or status is not None or notes is not None:
             raise click.UsageError("--remove takes no REPO, --status or --notes")
     elif repo is None:
-        raise click.UsageError("Missing argument 'REPO'.")
+        repo = str(Path.cwd())  # no REPO: the folder you are in (its full path, so the default id has a name to take)
     stores = registered_stores(strict=True) if remove else registered_stores()
     checkout = store_path or (stores[STORE_ID].parent if STORE_ID in stores else None)
     if checkout is None:
@@ -468,3 +496,9 @@ def ui(store_path: Path | None, code: tuple[Path, ...], port: int) -> None:
     for c in code:
         cmd += ["--code", str(c)]
     raise SystemExit(subprocess.call(cmd))
+
+
+def graph_store_main() -> None:
+    """The `graph-store` script: the deprecated name. The notice goes to stderr so stdout stays parseable."""
+    click.echo("graph-store is deprecated; use openspec-store instead.", err=True)
+    main(prog_name="openspec-store")

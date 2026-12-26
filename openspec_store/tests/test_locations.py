@@ -269,3 +269,26 @@ def test_a_clone_made_over_https_is_found_when_registered_by_its_ssh_url(tmp_pat
     assert locations.already_cloned("git@github.com:o/demo.git", target)
     with pytest.raises(click.ClickException, match="not a clone of"):
         locations.already_cloned("git@github.com:o/other.git", target)
+
+
+def test_register_without_a_repo_uses_the_current_folder(env, tmp_path, monkeypatch):
+    checkout, _ = env
+    repo = folder(tmp_path, "demo")
+    monkeypatch.chdir(repo)
+    result = run("register")
+    assert result.exit_code == 0, result.output
+    assert f"repo  : {repo.resolve()}" in result.output and "store : demo" in result.output
+    assert locations.load(checkout) == {"demo": str(repo.resolve())}
+
+
+def test_register_without_a_repo_and_with_id_names_that_store(env, tmp_path, monkeypatch):
+    checkout, _ = env
+    monkeypatch.chdir(folder(tmp_path, "SPL.py"))
+    assert run("register", "--id", "mine").exit_code == 0
+    assert list(locations.load(checkout)) == ["mine"]
+
+
+def test_no_repo_means_exactly_the_current_folder(env, tmp_path, monkeypatch):
+    repo = folder(tmp_path, "demo")
+    monkeypatch.chdir(repo)
+    assert run("register", "--dry-run").output == run("register", str(repo), "--dry-run").output

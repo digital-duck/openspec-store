@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from click.testing import CliRunner
 
@@ -147,3 +149,71 @@ def test_ui_launches_streamlit_on_the_store(run, monkeypatch, tmp_path):
     result = run("ui", "--store", str(tmp_path), "--port", "9000")
     assert result.exit_code == 0
     assert "streamlit" in seen["cmd"] and "9000" in seen["cmd"] and str(tmp_path) in seen["cmd"]
+
+
+@pytest.fixture
+def distributions(monkeypatch):
+    """A fake distribution lookup: add names to the returned set to "install" them."""
+    installed = set()
+
+    def lookup(name):
+        if name not in installed:
+            raise cli.metadata.PackageNotFoundError(name)
+        return object()
+
+    monkeypatch.setattr(cli.metadata, "distribution", lookup)
+    return installed
+
+
+def make_old_skill(kind, skills, tmp_path):
+    skills.mkdir(parents=True, exist_ok=True)
+    old, target = skills / "graph-store", tmp_path / "old-checkout"
+    if kind == "folder":
+        old.mkdir()
+        (old / "SKILL.md").write_text("old skill")
+        return old
+    if kind == "link":
+        target.mkdir()
+        (target / "SKILL.md").write_text("old skill")
+    old.symlink_to(target, target_is_directory=True)      # "broken link": the target is never made
+    return old
+
+
+def test_status_reports_nothing_old_when_nothing_is_left(run, skills, fake_store, distributions):
+    result = run("status", "--skills-dir", str(skills))
+    assert "old " not in result.output and "graph-store" not in result.output
+
+
+def test_status_reports_the_old_package(run, skills, fake_store, distributions):
+    distributions.add("graph-store")
+    result = run("status", "--skills-dir", str(skills))
+    assert "pip uninstall graph-store" in result.output and "old skill" not in result.output
+
+
+@pytest.mark.parametrize("kind, command", [("folder", "rm -r"), ("link", "rm"), ("broken link", "rm")])
+def test_status_reports_the_old_skill_and_keeps_it(run, skills, fake_store, distributions, tmp_path, kind, command):
+    old = make_old_skill(kind, skills, tmp_path)
+    result = run("status", "--skills-dir", str(skills))
+    assert f"remove it with: {command} {old}\n" in result.output and "pip uninstall" not in result.output
+    assert old.is_symlink() or old.is_dir()
+
+
+def test_leftovers_do_not_change_the_exit_code(run, skills, fake_store, distributions, monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "openspec_version", lambda: "2.3.0")
+    assert run("install-skill", "--skills-dir", str(skills)).exit_code == 0
+    distributions.add("graph-store")
+    make_old_skill("link", skills, tmp_path)
+    assert run("status", "--skills-dir", str(skills)).exit_code == 0
+
+
+@pytest.mark.parametrize("kind", ["folder", "link", "broken link"])
+def test_install_skill_leaves_the_old_skill_alone(run, skills, fake_store, tmp_path, kind):
+    old = make_old_skill(kind, skills, tmp_path)
+
+    def snapshot():
+        link = os.readlink(old) if old.is_symlink() else None
+        return link, {p.name: p.read_bytes() for p in old.iterdir()} if old.is_dir() else None
+
+    before = snapshot()
+    assert run("install-skill", "--skills-dir", str(skills), "--force").exit_code == 0
+    assert snapshot() == before

@@ -99,3 +99,99 @@ decisions:
       description: Only a file in that project can be attached to its tasks and notes.
     - label: Move file to project
       description: After a confirmation, the personal file becomes a project file visible to all members.
+- id: ea5d859aae364f009ad2e95e2b6f6c4c
+  change: app-graph__add-archive-gate
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:21:20+00:00'
+  status: answered
+  conversation: cc39d360-c4cf-4ed8-84f1-ba37a01135ad
+  questions:
+  - question: '`app-graph__add-archive-gate` adds a new capability, `archive-gate` (6 requirements), which has no main spec
+      yet. Sync it before archiving?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/archive-gate/spec.md in the app-graph store, then move the change to the archive.
+    - label: Archive without syncing
+      description: Move the change to the archive only; the main specs will not describe `appgraph gate`.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? '`app-graph__add-archive-gate` adds a new capability, `archive-gate` (6 requirements), which has no main spec yet. Sync
+      it before archiving?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:21:27+00:00'
+- id: f7e8e75c1f3045b89250fa77ad132591
+  change: app-graph__add-scenario-trace
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:21:59+00:00'
+  status: answered
+  conversation: b6ad6439-587e-4304-add4-5605fcf21315
+  questions:
+  - question: 'app-graph__add-scenario-trace has a delta spec that isn''t in the main specs yet: it would create openspec/specs/scenario-trace/spec.md
+      with 6 new requirements. How should I archive it?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create the main spec, verify it, then archive to 2026-12-24-app-graph__add-scenario-trace.
+    - label: Archive without syncing
+      description: Move the change only; the main specs get no scenario-trace capability.
+    - label: Cancel
+      description: Leave everything as it is.
+  answers:
+    ? 'app-graph__add-scenario-trace has a delta spec that isn''t in the main specs yet: it would create openspec/specs/scenario-trace/spec.md
+      with 6 new requirements. How should I archive it?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:24:00+00:00'
+- id: 6b1dc0b8c9f64e4da37e2a3d7e7ae73c
+  change: app-graph__add-tasks-graph
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:24:32+00:00'
+  status: answered
+  conversation: b058672b-db70-462d-9e5b-c21abdc0f135
+  questions:
+  - question: app-graph__add-tasks-graph has all 9 tasks ticked and its archive target is free. Its delta spec adds 6 requirements
+      that would create a new main spec, openspec/specs/tasks-graph/spec.md. How should I archive it?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create the tasks-graph main spec, verify it, then move the change to archive/.
+    - label: Archive without syncing
+      description: Move the change only; the requirements stay out of the main specs.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? app-graph__add-tasks-graph has all 9 tasks ticked and its archive target is free. Its delta spec adds 6 requirements
+      that would create a new main spec, openspec/specs/tasks-graph/spec.md. How should I archive it?
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:27:36+00:00'
+- id: fc3b8879aa8f49b3a75fbf3c81d3f5c7
+  change: app-graph__add-tasks-md-render
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T03:27:59+00:00'
+  status: answered
+  conversation: 02e9e230-8672-46cb-a2e7-19abf6ec2887
+  questions:
+  - question: app-graph__add-tasks-md-render is ready to archive (9/9 tasks done). Its delta adds 4 requirements to a new
+      capability, tasks-render, which has no main spec yet. Sync before archiving?
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Create openspec/specs/tasks-render/spec.md, then archive the change.
+    - label: Archive without syncing
+      description: Move the change to the archive; no main spec is created.
+    - label: Cancel
+      description: Leave everything as it is.
+  answers:
+    ? app-graph__add-tasks-md-render is ready to archive (9/9 tasks done). Its delta adds 4 requirements to a new capability,
+      tasks-render, which has no main spec yet. Sync before archiving?
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T03:31:00+00:00'

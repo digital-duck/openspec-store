@@ -101,7 +101,7 @@ def test_refusals_change_nothing(env, tmp_path, case):
 
 
 @pytest.mark.parametrize("args", [["--remove"], ["--id", "demo", "--remove", "."], ["--id", "demo", "--remove", "--status", "x"],
-                                  ["--id", "demo", "--remove", "--notes", "x"], []])
+                                  ["--id", "demo", "--remove", "--notes", "x"]])  # a bare `register` is valid now: it means the current folder
 def test_conflicting_or_missing_arguments(env, args):
     checkout, _, calls, _ = env
     result = run(*args)
