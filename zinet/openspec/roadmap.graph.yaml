@@ -22,6 +22,18 @@ primitives:
     meta:
       kind: tasks
       path: changes/archive/2026-12-22-add-openspec-reader/tasks.md
+  - id: doc:record-verify-and-review/proposal
+    meta:
+      kind: proposal
+      path: changes/record-verify-and-review/proposal.md
+  - id: doc:record-verify-and-review/specs/openspec-reading
+    meta:
+      kind: delta
+      path: changes/record-verify-and-review/specs/openspec-reading/spec.md
+  - id: doc:record-verify-and-review/tasks
+    meta:
+      kind: tasks
+      path: changes/record-verify-and-review/tasks.md
   - id: doc:zinet__code-review/design
     meta:
       kind: design
@@ -55,6 +67,19 @@ concepts:
       tasks:
         done: 8
         total: 8
+  - id: change:record-verify-and-review
+    label: record-verify-and-review
+    deps:
+      - doc:record-verify-and-review/proposal
+      - doc:record-verify-and-review/tasks
+      - doc:record-verify-and-review/specs/openspec-reading
+    meta:
+      kind: change
+      state: complete
+      path: changes/record-verify-and-review
+      tasks:
+        done: 2
+        total: 2
   - id: change:zinet__code-review
     label: zinet__code-review
     deps:
@@ -83,11 +108,13 @@ concepts:
     label: openspec-reading
     deps:
       - change:add-openspec-reader
+      - change:record-verify-and-review
     meta:
       kind: spec
       state: published
       path: specs/openspec-reading/spec.md
-      modified_by: []
+      modified_by:
+        - record-verify-and-review
   - id: spec:openspec-roadmap
     label: openspec-roadmap
     deps:
