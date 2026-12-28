@@ -292,3 +292,19 @@ def test_no_repo_means_exactly_the_current_folder(env, tmp_path, monkeypatch):
     repo = folder(tmp_path, "demo")
     monkeypatch.chdir(repo)
     assert run("register", "--dry-run").output == run("register", str(repo), "--dry-run").output
+
+
+def test_an_already_registered_repo_is_recorded_where_its_store_is(tmp_path, monkeypatch):
+    from openspec_store import cli
+    a, b, code = tmp_path / "a", tmp_path / "b", tmp_path / "app"
+    for folder in (a / "openspec_store", b / "app" / "openspec", code / "openspec"):
+        folder.mkdir(parents=True)
+    (b / "app" / "openspec" / "config.yaml").write_text("schema: spec-driven\n")
+    (code / "openspec" / "config.yaml").write_text("store: app\n")
+    monkeypatch.setattr(cli, "registered_stores", lambda strict=False: {"openspec-store": a / "openspec_store", "app": b / "app"})
+    run = lambda *args: CliRunner().invoke(cli.main, ["register", str(code), *args])
+    refused = run("--store", str(a))
+    assert refused.exit_code == 1 and str(b) in refused.output
+    assert run().exit_code == 0
+    assert locations.load(b) == {"app": str(code)} and locations.load(a) == {}
+    assert run("--store", str(b)).exit_code == 0

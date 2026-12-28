@@ -2,6 +2,22 @@
 # repo: spl-py
 version: '1.0'
 primitives:
+  - id: doc:graceful-llm-limit-handling/design
+    meta:
+      kind: design
+      path: changes/graceful-llm-limit-handling/design.md
+  - id: doc:graceful-llm-limit-handling/proposal
+    meta:
+      kind: proposal
+      path: changes/graceful-llm-limit-handling/proposal.md
+  - id: doc:graceful-llm-limit-handling/specs/llm-limit-handling
+    meta:
+      kind: delta
+      path: changes/graceful-llm-limit-handling/specs/llm-limit-handling/spec.md
+  - id: doc:graceful-llm-limit-handling/tasks
+    meta:
+      kind: tasks
+      path: changes/graceful-llm-limit-handling/tasks.md
   - id: doc:spl-py__fix-failing-tests/design
     meta:
       kind: design
@@ -55,6 +71,20 @@ primitives:
       kind: tasks
       path: changes/archive/2026-12-25-spl-py__split-spl3-cli/tasks.md
 concepts:
+  - id: change:graceful-llm-limit-handling
+    label: graceful-llm-limit-handling
+    deps:
+      - doc:graceful-llm-limit-handling/proposal
+      - doc:graceful-llm-limit-handling/design
+      - doc:graceful-llm-limit-handling/tasks
+      - doc:graceful-llm-limit-handling/specs/llm-limit-handling
+    meta:
+      kind: change
+      state: active
+      path: changes/graceful-llm-limit-handling
+      tasks:
+        done: 8
+        total: 9
   - id: change:spl-py__fix-failing-tests
     label: spl-py__fix-failing-tests
     deps:
@@ -110,6 +140,15 @@ concepts:
       state: published
       path: specs/cli/spec.md
       modified_by: []
+  - id: spec:llm-limit-handling
+    label: llm-limit-handling
+    deps:
+      - change:graceful-llm-limit-handling
+    meta:
+      kind: spec
+      state: draft
+      modified_by:
+        - graceful-llm-limit-handling
   - id: spec:package-layout
     label: package-layout
     deps:

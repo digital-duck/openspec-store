@@ -57,6 +57,13 @@ def _store_line(config: Path) -> str | None:
     return m.group(1) if m else None
 
 
+def store_id_of(folder: Path) -> str | None:
+    """The id a store folder gives itself in `.openspec-store/store.yaml`."""
+    meta = folder / ".openspec-store" / "store.yaml"
+    declared = re.search(r"^id:\s*(\S+)", meta.read_text(), re.M) if meta.is_file() else None
+    return declared.group(1) if declared else None
+
+
 def _without_store_line(text: str) -> str:
     return re.sub(r"^store:.*\n?", "", text, flags=re.M).lstrip("\n")
 
@@ -206,11 +213,10 @@ def plan_removal(store_id: str, checkout: Path, registered: dict[str, Path]) -> 
         raise click.ClickException(f"{TOOLING_ID!r} is the tooling itself and cannot be removed")
     entry = next((e for e in registry.load(checkout) if e["id"] == store_id), None)
     folder = checkout / str((entry or {}).get("folder") or store_id)
-    meta = folder / ".openspec-store" / "store.yaml"
-    declared = re.search(r"^id:\s*(\S+)", meta.read_text(), re.M) if meta.is_file() else None
+    declared = store_id_of(folder)
     tooling = registered.get(TOOLING_ID)
     if (folder.parent != checkout or folder.name in ("..", ARCHIVE) or folder.is_symlink() or not (folder / "openspec").is_dir()
-            or (declared and declared.group(1) != store_id) or (tooling and folder.resolve() == tooling.resolve())):
+            or (declared and declared != store_id) or (tooling and folder.resolve() == tooling.resolve())):
         raise click.ClickException(f"no store folder for {store_id!r} in {checkout}")
     if store_id in registered and registered[store_id].resolve() != folder.resolve():
         raise click.ClickException(f"store id {store_id!r} is registered at {registered[store_id]}, not at {folder}")

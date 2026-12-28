@@ -35,6 +35,9 @@ openspec-store status                                    # reports anything old 
 
 | Command | Does |
 |---|---|
+| `openspec-store setup [FOLDER]` | Create an empty checkout for your stores (default `~/openspec/my-store`): a git repo with one commit |
+| `openspec-store connect <folder-or-url> [--only ID \| --none]` | Use a checkout that exists: clone a URL under `~/openspec`, register its stores with OpenSpec |
+| `openspec-store backup --store FOLDER [--remote URL] [--push]` | Say whether a checkout is backed up; with `--push`, commit what is uncommitted there and push. A repo that is public or of unknown visibility needs `--allow-public` |
 | `openspec-store register [<folder-or-url>] [--id ID]` (no folder: the current one) | Create the repo's store, move its specs and changes in, point the repo at it. `--dry-run` shows the plan |
 | `openspec-store register --id ID --remove` | The reverse: unregister and archive the store, restore the repo's config |
 | `openspec-store publish ID [--check \| --dry-run]` | Move a store from the private checkout to the public one, after checking the code repo is public and the store holds nothing private |
@@ -44,7 +47,7 @@ openspec-store status                                    # reports anything old 
 | `openspec-store ui` | Read-only search page over every store (`pip install './openspec_store[ui]'`) |
 | `openspec-store install-skill`, `status` | Install the skill; check the setup |
 
-Nothing here commits or pushes for you, except `publish`, which makes one commit in each checkout (never a push).
+`setup`, `connect` and `backup` take `--json`; `setup` and `connect` take `--dry-run`. Nothing here commits or pushes for you, except `setup` (the first commit), `backup --push`, and `publish`, which makes one commit in each checkout (never a push).
 
 ## Quick use
 

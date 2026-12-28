@@ -16,8 +16,8 @@ This checkout holds:
 > app shows a repo's roadmap, specs and changes beside a chat with Claude Code, and runs `openspec-store` to list repos and write roadmaps.
 > `pip install openspec-console` ([PyPI](https://pypi.org/project/openspec-console/)) brings `openspec-store`; point it at this checkout (and your private one) with `OPENSPEC_UI_STORE_DIR`.
 
-It is a container, not a store itself. To use it for your own repos, keep your own checkout (private, if you like), add a folder per
-repo as described under [Using the store](#using-the-store), and install the tooling from here.
+It is a container, not a store itself. To use it for your own repos, keep your own checkout (private, if you like), register your repos
+as described under [Using the store](#using-the-store), and install the tooling from here.
 
 ## Stores
 
@@ -83,17 +83,25 @@ no repo prefix**.
 
 ## Using the store
 
-On each machine, once. Every store is registered separately, and the path is the **repo's own folder**, not the checkout:
+**Your own stores.** You do not need this checkout: the tooling comes from PyPI. Make your own, private unless every repo in it is public:
 
 ```bash
-git clone git@github.com:digital-duck/openspec-store.git ~/openspec/openspec-store
-cd ~/openspec/openspec-store
-for r in <repo> <repo>; do                                  # each store folder listed in the table above
-  openspec store register "$r" --id "$r"
-done
-openspec store register openspec_store --id openspec-store     # the tooling's own store (folder and id differ)
-openspec store list                                       # each store at ~/openspec/openspec-store/<folder>
+openspec-store setup                                         # an empty checkout, ~/openspec/my-store (or name a folder)
+openspec-store register ~/projects/app --store ~/openspec/my-store
+openspec-store backup --store ~/openspec/my-store --remote git@github.com:YOU/my-store.git --push   # an empty private repo you created
 ```
+
+`backup` without `--push` only says whether the checkout is backed up. With it, everything uncommitted there is committed and pushed, unless the repo is public or its visibility is unknown.
+
+**A checkout that exists,** on each machine once. This clones it under `~/openspec` and registers every store in it with OpenSpec:
+
+```bash
+openspec-store connect git@github.com:YOU/my-store.git        # or a folder
+openspec-store connect https://github.com/digital-duck/openspec-store --only zinet     # one store of this checkout, as an example
+openspec store list
+```
+
+A store id that is already registered at another folder is left as it is. The path of a store is always the **repo's own folder**, not the checkout.
 
 Registering `~/openspec/openspec-store` itself would point an id at the container, which holds no `openspec/` folder; use
 `openspec store unregister <id>` (it deletes nothing) and register the right folder.

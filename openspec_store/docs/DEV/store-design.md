@@ -158,6 +158,17 @@ code repo, so no code commit names a change the remote lacks. Other machines reg
 
 No `openspec init` is needed in the repo: the skills are global.
 
+### Setting up a checkout
+
+`setup`, `connect` and `backup` (module `checkout.py`) are about the folder that holds the stores; `register` is about one code repo. They ask nothing on the terminal, so the Console can run them.
+
+- **`setup [FOLDER]`** writes `store.registry.yaml`, a README with the table markers and a `.gitignore` for `repo.locations.yaml`, and makes one commit. It refuses a folder that is not empty. If git refuses the commit, the checkout is kept and the reason is given.
+- **`connect SOURCE`** registers every child folder that has an `openspec/` folder, except `ARCHIVE/`. The id is the one in `store.yaml`, else the registry's, else the folder name with `_` as `-`. An id registered at another folder is reported as `skipped` and left alone. Registering the tooling's own store (`openspec-store`) makes its checkout the default for `register`; use `--only` if you just want examples.
+- **`backup --store FOLDER`** reads only: the remote, uncommitted files, and commits that no remote-tracking branch has. It does not fetch. `--push` commits all of the uncommitted files, then pushes the current branch, never by force. It asks `gh` first; anything but a private repo needs `--allow-public`.
+- URLs that carry a user name, password or token are refused.
+
+A repo whose store is already registered has its location recorded in the checkout that holds the store. Naming another one with `--store` is refused.
+
 ## 6. Removing a repo
 
 `openspec-store register --id <store-id> --remove` is the reverse of `register`. It unregisters the store with `openspec` (never

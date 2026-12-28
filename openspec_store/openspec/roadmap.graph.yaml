@@ -2,6 +2,30 @@
 # repo: openspec-store
 version: '1.0'
 primitives:
+  - id: doc:add-checkout-setup/design
+    meta:
+      kind: design
+      path: changes/add-checkout-setup/design.md
+  - id: doc:add-checkout-setup/explore
+    meta:
+      kind: explore
+      path: changes/add-checkout-setup/explore.md
+  - id: doc:add-checkout-setup/proposal
+    meta:
+      kind: proposal
+      path: changes/add-checkout-setup/proposal.md
+  - id: doc:add-checkout-setup/specs/checkout-setup
+    meta:
+      kind: delta
+      path: changes/add-checkout-setup/specs/checkout-setup/spec.md
+  - id: doc:add-checkout-setup/specs/repo-locations
+    meta:
+      kind: delta
+      path: changes/add-checkout-setup/specs/repo-locations/spec.md
+  - id: doc:add-checkout-setup/tasks
+    meta:
+      kind: tasks
+      path: changes/add-checkout-setup/tasks.md
   - id: doc:add-graph-store-shim/design
     meta:
       kind: design
@@ -115,6 +139,22 @@ primitives:
       kind: tasks
       path: changes/archive/2026-12-24-openspec-store__add-search-ui/tasks.md
 concepts:
+  - id: change:add-checkout-setup
+    label: add-checkout-setup
+    deps:
+      - doc:add-checkout-setup/explore
+      - doc:add-checkout-setup/proposal
+      - doc:add-checkout-setup/design
+      - doc:add-checkout-setup/tasks
+      - doc:add-checkout-setup/specs/checkout-setup
+      - doc:add-checkout-setup/specs/repo-locations
+    meta:
+      kind: change
+      state: complete
+      path: changes/add-checkout-setup
+      tasks:
+        done: 7
+        total: 7
   - id: change:add-graph-store-shim
     label: add-graph-store-shim
     deps:
@@ -219,6 +259,15 @@ concepts:
       tasks:
         done: 15
         total: 15
+  - id: spec:checkout-setup
+    label: checkout-setup
+    deps:
+      - change:add-checkout-setup
+    meta:
+      kind: spec
+      state: draft
+      modified_by:
+        - add-checkout-setup
   - id: spec:graph-store-alias
     label: graph-store-alias
     deps:
@@ -240,12 +289,14 @@ concepts:
   - id: spec:repo-locations
     label: repo-locations
     deps:
+      - change:add-checkout-setup
       - change:add-repo-location
     meta:
       kind: spec
       state: published
       path: specs/repo-locations/spec.md
-      modified_by: []
+      modified_by:
+        - add-checkout-setup
   - id: spec:repo-roadmap
     label: repo-roadmap
     deps:

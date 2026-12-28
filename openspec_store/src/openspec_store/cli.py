@@ -2,6 +2,9 @@
 
     openspec-store install-skill     put the skill in ~/.claude/skills (a symlink into the store checkout when one is registered)
     openspec-store status            say whether openspec, the store and the skill are in place
+    openspec-store setup             create an empty checkout for your stores (~/openspec/my-store)
+    openspec-store connect           use a checkout that exists: a folder, or a git URL to clone
+    openspec-store backup            say whether a checkout is backed up to its remote; --push does it
     openspec-store register          add a code repo (folder or URL) to the store and record where its code is
     openspec-store register --id ID --remove   unregister a store and move it to ARCHIVE/
     openspec-store locations         list each store and where its code is
@@ -26,7 +29,7 @@ from pathlib import Path
 
 import click
 
-from . import __version__, locations, publish as pub, registry as store_registry, register as reg, repo as repos
+from . import __version__, checkout as co, locations, publish as pub, registry as store_registry, register as reg, repo as repos
 
 SKILL = "openspec-store"
 STORE_ID = "openspec-store"
@@ -219,6 +222,107 @@ def registered_stores(strict: bool = False) -> dict[str, Path]:
     return {s["id"]: Path(s["root"]) for s in stores if s.get("id") and s.get("root")}
 
 
+@main.command("setup", short_help="Create an empty checkout for your repo stores.")
+@click.argument("folder", required=False, type=click.Path(path_type=Path))
+@click.option("--dry-run", is_flag=True, help="Say what would happen and change nothing.")
+@click.option("--json", "as_json", is_flag=True, help="Print JSON.")
+def setup(folder: Path | None, dry_run: bool, as_json: bool) -> None:
+    """Create FOLDER (default: ~/openspec/my-store), an empty checkout to register repos into: a git repo with one commit.
+
+    Keep it private unless every repo in it is public, and back it up with `openspec-store backup`.
+    """
+    folder = (folder or co.HOME / co.DEFAULT_NAME).expanduser().absolute()
+    co.check_new(folder)
+    made = {"folder": str(folder), "committed": False, "problem": None} if dry_run else co.create(folder)
+    if as_json:
+        click.echo(json.dumps({**made, "dry_run": dry_run}, indent=2))
+        return
+    if dry_run:
+        click.echo(f"would create the store checkout {folder}\ndry run: nothing changed")
+        return
+    click.echo(f"created {folder}")
+    if made["problem"]:
+        click.echo(f"warning: the first commit was refused: {made['problem']}", err=True)
+    click.echo(f"Next: openspec-store register <folder or git URL> --store {folder}\n"
+               f"Back it up: create an empty private repo, then openspec-store backup --store {folder} --remote <URL> --push")
+
+
+@main.command("connect", short_help="Use a checkout that exists: a folder, or a git URL to clone.")
+@click.argument("source")
+@click.option("--folder", type=click.Path(path_type=Path), default=None, help="Where to clone a URL (default: ~/openspec/<repo name>).")
+@click.option("--only", multiple=True, metavar="ID", help="Register only this store (repeatable).")
+@click.option("--none", "none", is_flag=True, help="Register no store; list them.")
+@click.option("--dry-run", is_flag=True, help="Say what would happen and change nothing.")
+@click.option("--json", "as_json", is_flag=True, help="Print JSON.")
+def connect(source: str, folder: Path | None, only: tuple[str, ...], none: bool, dry_run: bool, as_json: bool) -> None:
+    """Register the stores of the checkout SOURCE, a folder or a git URL, with OpenSpec on this machine.
+
+    A URL is cloned first, unless it already is. A store id that is registered at another folder is left as it is.
+    """
+    if only and none:
+        raise click.UsageError("--only and --none exclude each other")
+    is_url = locations.is_url(source)
+    if folder and not is_url:
+        raise click.UsageError("--folder is for a URL")
+    cloned = True
+    if is_url:
+        co.check_url(source)
+        target = (folder.expanduser().absolute() if folder else co.clone_target(source))
+        cloned = locations.already_cloned(source, target)
+        if not cloned and not dry_run:
+            locations.clone(source, target)
+    else:
+        target = Path(source).expanduser().absolute()
+    found: list[co.Found] = []
+    if cloned or not dry_run:
+        found = co.open_checkout(target)
+
+        def register_one(f: co.Found) -> None:
+            done = reg._run(["openspec", "store", "register", f.folder, "--id", f.id, "--yes"], target)
+            if done.returncode:
+                raise click.ClickException(f"openspec store register {f.id} failed: {(done.stderr or done.stdout).strip()}")
+
+        co.connect(found, [] if none else list(only) or None, registered_stores(strict=True), None if dry_run else register_one)
+    if as_json:
+        click.echo(json.dumps({"folder": str(target), "dry_run": dry_run, "would_clone": dry_run and not cloned,
+                               "stores": [vars(f) for f in found]}, indent=2))
+        return
+    if dry_run and not cloned:
+        click.echo(f"would clone {source} into {target}, then register its stores")
+    else:
+        click.echo(f"checkout {target}")
+    for f in found:
+        click.echo(f"  {f.id:<20} {f.state}" + (f"  ({f.reason})" if f.reason else ""))
+    if dry_run:
+        click.echo("dry run: nothing changed")
+
+
+@main.command("backup", short_help="Say whether a checkout is backed up to its remote; --push does it.")
+@click.option("--store", "store_path", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path), help="The checkout.")
+@click.option("--remote", default=None, metavar="URL", help="Set the remote `origin`, for example an empty private GitHub repo you created.")
+@click.option("--push", is_flag=True, help="Commit everything that is uncommitted in the checkout and push the current branch.")
+@click.option("--allow-public", is_flag=True, help="Push although the repo is public, or it cannot be found out whether it is.")
+@click.option("--json", "as_json", is_flag=True, help="Print JSON.")
+def backup(store_path: Path, remote: str | None, push: bool, allow_public: bool, as_json: bool) -> None:
+    """Without --remote or --push: read only. It does not fetch, and never forces a push."""
+    if remote is not None:
+        co.check_url(remote)
+        if not locations.is_url(remote) and not Path(remote).is_absolute():
+            raise click.ClickException("--remote needs a git URL")
+    now = co.backup(store_path.resolve(), remote, push, allow_public)
+    if as_json:
+        click.echo(json.dumps(now.data(), indent=2))
+        return
+    click.echo(f"checkout  : {now.folder}\nremote    : {now.remote or 'none'}")
+    if now.visibility:
+        click.echo(f"visibility: {now.visibility}" + (f" ({now.visibility_reason})" if now.visibility_reason else ""))
+    for name in now.uncommitted:
+        click.echo(f"  not committed: {name}")
+    if now.unpushed:
+        click.echo(f"  not pushed: {now.unpushed} commit(s)")
+    click.echo(f"backed up : {'yes' if now.backed_up else 'NO'}")
+
+
 @main.command("register", short_help='Register a repo as a store, or unregister it (--remove).')
 @click.argument("repo", required=False, metavar="[REPO]")
 @click.option("--id", "store_id", default=None, help="Store id (default: the repo's `store:` line, else its folder name lower-cased: SPL.py -> spl-py).")
@@ -250,7 +354,7 @@ def register(repo: str | None, store_id: str | None, store_path: Path | None, st
     stores = registered_stores(strict=True) if remove else registered_stores()
     checkout = store_path or (stores[STORE_ID].parent if STORE_ID in stores else None)
     if checkout is None:
-        raise click.ClickException("no openspec-store checkout is registered; pass --store PATH or run `openspec store register PATH`")
+        raise click.ClickException("no openspec-store checkout is registered; pass --store PATH, or create one with `openspec-store setup`")
     checkout = checkout.resolve()
     if remove:
         _remove_store(store_id, checkout, stores, dry_run)
@@ -273,6 +377,12 @@ def register(repo: str | None, store_id: str | None, store_path: Path | None, st
     store_id = store_id or reg.check_id(reg.pointed_at(repo_path) or reg.default_id(repo_path))
     p = reg.plan(repo_path, store_id, checkout, stores)
     if p.only_locate:
+        holder = stores[store_id].resolve().parent if store_id in stores else checkout
+        if holder != checkout:
+            if store_path:
+                raise click.ClickException(f"the store {store_id!r} is in {holder}, not in {checkout}; leave out --store, or name that one")
+            checkout = holder
+            locations.load(checkout)                    # its file may be broken too
         click.echo(f"repo  : {p.repo}\nstore : {store_id}  (already registered)")
         if dry_run:
             click.echo("dry run: nothing changed")

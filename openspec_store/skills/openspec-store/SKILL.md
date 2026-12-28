@@ -80,10 +80,8 @@ written into the store; code edits go in the code repo. Validate with `openspec 
 ## 6. Another machine
 
 ```bash
-git clone git@github.com:digital-duck/openspec-store.git ~/openspec/openspec-store
-cd ~/openspec/openspec-store
-for r in */openspec; do r=${r%/openspec}; openspec store register "$r" --id "${r//_/-}"; done   # one store per folder (openspec_store is id openspec-store)
-pipx install ~/openspec/openspec-store/openspec_store        # or: pip install ~/openspec/openspec-store/openspec_store
+pipx install openspec-store                   # or: pip install openspec-store
+openspec-store connect git@github.com:digital-duck/openspec-store.git     # clones to ~/openspec/openspec-store, registers every store; the same for any other checkout
 openspec-store install-skill                  # links ~/.claude/skills/openspec-store to the store checkout
 openspec-store status                         # openspec, store and skill all in place?
 ```
