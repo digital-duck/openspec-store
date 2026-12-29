@@ -56,3 +56,9 @@ stores:
   status: integrated
   notes: audit and approval console over OpenSpec for Claude Code (the GitHub repo is `openspec-console`, the local folder is `openspec-ui`; the
     store id is `ui`)
+- id: work-graph
+  folder: work-graph
+  name: work-graph
+  url: https://github.com/digital-duck/work-graph
+  status: integrated / improved
+  notes: its OpenSpec reader understands this layout

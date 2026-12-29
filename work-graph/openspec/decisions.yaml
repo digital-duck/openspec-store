@@ -1,0 +1,56 @@
+decisions:
+- id: 377044a2fc7b4e1d880f35612958c528
+  change: work-graph__add-extends-to-area-packs
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T01:37:47+00:00'
+  status: answered
+  conversation: 44529138-8612-49bf-bd8a-4d8d97bf4a42
+  questions:
+  - question: '`work-graph__add-extends-to-area-packs` has all artifacts done and 8/8 tasks complete. Its delta adds 3 requirements
+      to the main `area-packs` spec that are not there yet (packs may extend another pack; extends chains are guarded; validation
+      checks the merged pack). Sync before archiving?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Add the 3 requirements to the main area-packs spec, verify, then archive.
+    - label: Archive without syncing
+      description: Move the change to the archive; the main spec will not describe `extends`.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? '`work-graph__add-extends-to-area-packs` has all artifacts done and 8/8 tasks complete. Its delta adds 3 requirements
+      to the main `area-packs` spec that are not there yet (packs may extend another pack; extends chains are guarded; validation
+      checks the merged pack). Sync before archiving?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-25T01:38:02+00:00'
+- id: ba41c9bca5da4c19b6e33ba04cc9bb73
+  change: work-graph__add-openspec-area-pack
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-25T01:39:04+00:00'
+  status: answered
+  conversation: 44529138-8612-49bf-bd8a-4d8d97bf4a42
+  questions:
+  - question: '`work-graph__add-openspec-area-pack` is complete (19/19 tasks), and its delta would create a new main spec
+      `openspec-graph` with 9 requirements. Parts are out of date: the `openspec` pack is now `sdd` with different stages,
+      per-repo stores use `specs/<capability>/`, and one requirement repeats `sdd-lifecycle`. How should I sync?'
+    multiSelect: false
+    options:
+    - label: Update, then sync (Recommended)
+      description: 'Create openspec-graph to match current code: rename to sdd, add the per-repo layout, leave out the stage
+        and pack-selection requirements that sdd-lifecycle covers. The archived delta stays as written.'
+    - label: Sync as written
+      description: Copy all 9 requirements verbatim. The main specs will contradict sdd-lifecycle and the code.
+    - label: Archive without syncing
+      description: Archive only; node types, ids, test linking and gaps stay undocumented in the main specs.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? '`work-graph__add-openspec-area-pack` is complete (19/19 tasks), and its delta would create a new main spec `openspec-graph`
+      with 9 requirements. Parts are out of date: the `openspec` pack is now `sdd` with different stages, per-repo stores
+      use `specs/<capability>/`, and one requirement repeats `sdd-lifecycle`. How should I sync?'
+    : Update, then sync (Recommended)
+  by: local
+  at: '2026-12-25T01:40:26+00:00'
