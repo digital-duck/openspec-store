@@ -1,6 +1,6 @@
 # Test evidence: add-evidence-report
 
-Repo `openspec-store`, 2026-12-29, code at commit 93b5d99, with uncommitted changes.
+Repo `openspec-store`, 2026-12-29, code at commit c7ce067.
 
 Links only: no test was run, and a citation does not prove that a test checks its scenario. Sample them.
 
