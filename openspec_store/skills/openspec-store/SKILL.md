@@ -101,8 +101,8 @@ It commits nothing: commit the store first, then the code repo. On other machine
 To restore by hand: move the folder back to `<checkout>/<repo>/`, delete its `registry-entry.yaml`, run
 `openspec-store register <code-repo> --id <repo>`, and `openspec store register <repo> --id <repo>` if `openspec store list` lacks it.
 
-To move a store to the public checkout instead, use `openspec-store publish <repo> --check`, then `--dry-run`, then run it. It only
-publishes the store of a public repo, audits the files, and keeps the code repo's `store:` line (see the README, "Publishing a store").
+To move a store to another checkout (the public one by default; `--from`/`--to` pick any two), use `openspec-store move <repo> --check`, then `--dry-run`, then run it. Into a public checkout it only
+moves the store of a public repo and audits the files; into a private one it skips both. It keeps the code repo's `store:` line (see the design doc, "Moving a store").
 
 ## 8. Test evidence
 

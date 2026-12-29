@@ -10,7 +10,7 @@ This checkout holds:
 - `openspec_store/`: the tooling. The `openspec-store` command, the Claude Code skill, and a search page over every store. It is also
   what [openspec-console](https://github.com/digital-duck/openspec-console) needs to list repos and write roadmaps.
 - the stores of repos that are public, one folder each, listed in the table below. A store gets here from a private checkout with
-  `openspec-store publish <id>`, which checks that the code repo is public and that the store holds nothing private.
+  `openspec-store move <id>`, which checks that the code repo is public and that the store holds nothing private.
 
 > **Use it with [openspec-console](https://github.com/digital-duck/openspec-console).** `openspec-store` keeps the specs and changes; the openspec-console
 > app shows a repo's roadmap, specs and changes beside a chat with Claude Code, and runs `openspec-store` to list repos and write roadmaps.

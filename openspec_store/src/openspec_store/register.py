@@ -173,7 +173,7 @@ def validate(p: Plan) -> tuple[bool, str]:
 
 
 # --- removal: `register --id ID --remove` -----------------------------------------------------------------------------------------
-# move_to_archive, save_entry and drop_registry_entry are shared with `publish`, which archives a store the same way.
+# move_to_archive, save_entry and drop_registry_entry are shared with `move`, which archives a store the same way.
 
 def move_to_archive(folder: Path, target: Path) -> None:
     """Move the store folder to `target` (ARCHIVE/<date>-<id>/) with every file, untracked ones too. A plain rename, never a delete."""

@@ -1,4 +1,4 @@
-"""Whether a code repo is public, asked of `gh` (`openspec-store publish` only publishes the stores of public repos)."""
+"""Whether a code repo is public, asked of `gh` (`openspec-store move` only moves the store of a public repo into a public checkout)."""
 
 from __future__ import annotations
 

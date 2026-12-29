@@ -1,7 +1,7 @@
-"""Move a store from one checkout to another, for a public code repo (`openspec-store publish`).
+"""Move a store from one checkout to another (`openspec-store move`); the gates apply when the target is public.
 
 `make_plan` resolves the two checkouts and reads the store's registry entry; `check` runs the gates (refusals, visibility, audit) and
-changes nothing; `steps` lists what a publish would do.
+changes nothing; `steps` lists what a move would do.
 """
 
 from __future__ import annotations
@@ -48,11 +48,11 @@ class Plan:
 
     @property
     def target_subject(self) -> str:
-        return f"{self.store_id}: publish: move the store from {self.source.name}"
+        return f"{self.store_id}: move: from {self.source.name}"
 
     @property
     def source_subject(self) -> str:
-        return f"{self.store_id}: publish: move the store to {self.target.name}"
+        return f"{self.store_id}: move: to {self.target.name}"
 
 
 def make_plan(store_id: str, registered: dict[str, Path], from_: Path | None = None, to: Path | None = None,
@@ -97,7 +97,7 @@ def refusals(plan: Plan) -> list[str]:
     out: list[str] = []
     sid = plan.store_id
     if sid == TOOLING_ID:
-        out.append(f"{sid!r} is the tooling itself, not a store to publish")
+        out.append(f"{sid!r} is the tooling itself, not a store to move")
     if plan.source == plan.target:
         out.append(f"the source and the target are the same checkout ({plan.source})")
     src_ok = is_checkout(plan.source)
@@ -135,10 +135,12 @@ def refusals(plan: Plan) -> list[str]:
 @dataclass
 class Report:
     plan: Plan
-    problems: list[str]                # refusals: always stop a publish
-    visibility: Visibility | None      # None when skipped by --force
+    problems: list[str]                # refusals: always stop a move
+    visibility: Visibility | None      # the code repo; None when not asked (--force, or the target is not public)
     findings: list[audit.Finding]
     forced: bool = False
+    target: Visibility | None = None   # the target checkout's own repo
+    gated: bool = True                 # the visibility check and the audit apply: the target is, or may be, public
 
     @property
     def visibility_ok(self) -> bool:
@@ -146,13 +148,19 @@ class Report:
 
     @property
     def ok(self) -> bool:
-        """Nothing stops the publish: no refusal, and the visibility check and the audit pass or were forced."""
-        return not self.problems and (self.forced or (self.visibility_ok and not self.findings))
+        """Nothing stops the move: no refusal, and the visibility check and the audit pass, were forced, or do not apply."""
+        return not self.problems and (not self.gated or self.forced or (self.visibility_ok and not self.findings))
 
     def lines(self) -> list[str]:
         p = self.plan
         out = [f"store     : {p.store_id}", f"from      : {p.source}", f"to        : {p.target}"]
         out += [f"refused   : {m}" for m in self.problems]
+        if self.target is not None:
+            out.append(f"target    : {'public' if self.target.public else 'not public' if self.target.status == NOT_PUBLIC else 'not known to be private'}"
+                       + (f" ({self.target.reason})" if self.target.reason else ""))
+        if not self.gated:
+            out += ["visibility: not checked (the target is not public)", "audit     : not needed (the target is not public)", "result    : ok"]
+            return out
         if self.visibility is None:
             out.append("visibility: skipped (--force)")
         elif self.visibility.public:
@@ -176,23 +184,37 @@ def nonpublic_stores(plan: Plan, lookups: Lookups) -> list[tuple[str, str | None
     return [(e["id"], e["url"]) for e in others if not lookups(e["url"]).public]
 
 
+def remote_url(checkout: Path) -> str | None:
+    """The address of the checkout's `origin`, or None when it has none."""
+    done = _git(checkout, "remote", "get-url", "origin")
+    return done.stdout.strip() or None if done.returncode == 0 else None
+
+
 def check(plan: Plan, force: bool = False, lookups: Lookups | None = None) -> Report:
-    """Run every gate and report them together. Changes nothing."""
+    """Run every gate and report them together. Changes nothing.
+
+    The visibility check (the code repo must be public) and the audit protect a public target. They apply unless the target's own
+    repo is shown to be not public; a target with no remote, or whose visibility cannot be read, is treated as possibly public.
+    """
     lookups = lookups or Lookups()
     problems = refusals(plan)
+    url = remote_url(plan.target) if is_checkout(plan.target) else None
+    target = lookups(url) if url else Visibility("unknown", "the target has no `origin` remote")
+    if target.status == NOT_PUBLIC:
+        return Report(plan, problems, None, [], forced=force, target=target, gated=False)
     vis = None if force else lookups((plan.entry or {}).get("url"))
     findings = audit.scan(plan.src_dir, nonpublic_stores(plan, lookups)) if (plan.src_dir / "openspec").is_dir() else []
-    return Report(plan, problems, vis, findings, forced=force)
+    return Report(plan, problems, vis, findings, forced=force, target=target)
 
 
 def steps(plan: Plan, has_location: bool = False, commit: bool = True, forced: bool = False) -> list[str]:
-    """What a publish does, in order; used by --dry-run."""
+    """What a move does, in order; used by --dry-run."""
     body = " The message says the gates were forced." if forced else ""
     out = [f"copy      {plan.src_dir} -> {plan.dst_dir}"]
     if has_location:
         out.append(f"location  move the {plan.store_id!r} entry of {locations.FILE} from {plan.source.name} to {plan.target.name}")
     out += [f"register  openspec store unregister {plan.store_id}, then register {plan.dst_dir} --id {plan.store_id}",
-            f"archive   {plan.src_dir} -> {plan.archive_dir} (with {ENTRY_FILE}: published_to, published_on)",
+            f"archive   {plan.src_dir} -> {plan.archive_dir} (with {ENTRY_FILE}: moved_to, moved_on)",
             f"registry  remove {plan.store_id!r} from {plan.source.name}'s {registry.FILE}; add it to {plan.target.name}'s",
             "readme    regenerate the table in both checkouts"]
     if commit:
@@ -204,7 +226,7 @@ def steps(plan: Plan, has_location: bool = False, commit: bool = True, forced: b
 
 # --- apply: every step records its own undo before it runs, so a failure at any point can be rolled back --------------------------
 
-class PublishFailed(click.ClickException):
+class MoveFailed(click.ClickException):
     """A step failed. The message says what was undone and, if an undo failed too, what is left to do by hand."""
 
 
@@ -317,7 +339,7 @@ def apply(plan: Plan, *, commit: bool = True, forced_note: str = "") -> list[str
 
     def archive() -> None:
         move_to_archive(src, plan.archive_dir)
-        save_entry(plan.archive_dir, entry, {"published_to": plan.target.name, "published_on": plan.today})
+        save_entry(plan.archive_dir, entry, {"moved_to": plan.target.name, "moved_on": plan.today})
 
     def unarchive() -> None:
         if plan.archive_dir.exists() and not archive_existed and not src.exists():
@@ -373,6 +395,6 @@ def apply(plan: Plan, *, commit: bool = True, forced_note: str = "") -> list[str
             files.restore()
         except OSError as again:
             left.append(f"restore the registries, README tables and locations files ({again})")
-        text = f"publish failed while trying to {current[0]}: {e}"
-        raise PublishFailed(text + ("; everything was undone" if not left else "; NOT undone, finish by hand: " + "; ".join(left))) from None
+        text = f"move failed while trying to {current[0]}: {e}"
+        raise MoveFailed(text + ("; everything was undone" if not left else "; NOT undone, finish by hand: " + "; ".join(left))) from None
     return done + warnings

@@ -40,7 +40,7 @@ openspec-store status                                    # reports anything old 
 | `openspec-store backup --store FOLDER [--remote URL] [--push]` | Say whether a checkout is backed up; with `--push`, commit what is uncommitted there and push. A repo that is public or of unknown visibility needs `--allow-public` |
 | `openspec-store register [<folder-or-url>] [--id ID]` (no folder: the current one) | Create the repo's store, move its specs and changes in, point the repo at it. `--dry-run` shows the plan |
 | `openspec-store register --id ID --remove` | The reverse: unregister and archive the store, restore the repo's config |
-| `openspec-store publish ID [--check \| --dry-run]` | Move a store from the private checkout to the public one, after checking the code repo is public and the store holds nothing private |
+| `openspec-store move ID [--from PATH] [--to PATH] [--check \| --dry-run]` | Move a store from one checkout to another (default: private to public). Into a public checkout it first checks the code repo is public and the store holds nothing private |
 | `openspec-store locations [--json]` | Each registered store with its code folder |
 | `openspec-store registry [--check]` | Regenerate the README table from `store.registry.yaml` |
 | `openspec-store roadmap --repo ID [--snapshot NAME]` | Write `openspec/roadmap.graph.yaml` from milestones, specs and changes |
@@ -48,14 +48,14 @@ openspec-store status                                    # reports anything old 
 | `openspec-store ui` | Read-only search page over every store (`pip install './openspec_store[ui]'`) |
 | `openspec-store install-skill`, `status` | Install the skill; check the setup |
 
-`setup`, `connect` and `backup` take `--json`; `setup` and `connect` take `--dry-run`. Nothing here commits or pushes for you, except `setup` (the first commit), `backup --push`, and `publish`, which makes one commit in each checkout (never a push).
+`setup`, `connect` and `backup` take `--json`; `setup` and `connect` take `--dry-run`. Nothing here commits or pushes for you, except `setup` (the first commit), `backup --push`, and `move`, which makes one commit in each checkout (never a push).
 
 ## Quick use
 
 ```bash
 openspec-store register ~/openspec/openspec-ui --dry-run    # a repo with local openspec/ folders: show what would move
 openspec-store register ~/openspec/openspec-ui              # do it; then commit the store, then the code repo
-openspec-store publish zinet --dry-run                      # checks, then every step; nothing written
+openspec-store move zinet --dry-run                         # checks, then every step; nothing written
 openspec-store roadmap --repo ui --print-path               # where the roadmap file is; writes nothing
 ```
 
@@ -89,4 +89,4 @@ Layout: `src/openspec_store/` (package), `skills/openspec-store/` (the skill), `
 
 ## More
 
-[docs/DEV/store-design.md](https://github.com/digital-duck/openspec-store/blob/main/openspec_store/docs/DEV/store-design.md): the details of each command (register and migrate steps, publish checks and rollback, roadmap and milestones format, search page, skill install) and how it works with openspec-ui. Naming, layout and working rules are in the [root README](https://github.com/digital-duck/openspec-store#readme).
+[docs/DEV/store-design.md](https://github.com/digital-duck/openspec-store/blob/main/openspec_store/docs/DEV/store-design.md): the details of each command (register and migrate steps, move checks and rollback, roadmap and milestones format, search page, skill install) and how it works with openspec-ui. Naming, layout and working rules are in the [root README](https://github.com/digital-duck/openspec-store#readme).

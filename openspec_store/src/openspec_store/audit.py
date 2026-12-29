@@ -1,7 +1,7 @@
-"""Look through a store's text files for what should not be published (`openspec-store publish`).
+"""Look through a store's text files for what should not be made public (`openspec-store move` into a public checkout).
 
 Four kinds of finding: credentials, absolute home-folder paths, personal emails, and references to another store's code repo that is
-not public. The scan is plain pattern matching, so it finds patterns, not meaning: read the store before the first publish.
+not public. The scan is plain pattern matching, so it finds patterns, not meaning: read the store before the first move into a public checkout.
 """
 
 from __future__ import annotations

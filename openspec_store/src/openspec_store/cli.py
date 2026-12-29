@@ -8,7 +8,7 @@
     openspec-store register          add a code repo (folder or URL) to the store and record where its code is
     openspec-store register --id ID --remove   unregister a store and move it to ARCHIVE/
     openspec-store locations         list each store and where its code is
-    openspec-store publish           move a store to another checkout (the public one), after checking it
+    openspec-store move              move a store to another checkout; into a public one only after checking it
     openspec-store roadmap           write a repo's roadmap (openspec/roadmap.graph.yaml)
     openspec-store evidence          report which tests cover which spec scenarios
     openspec-store ui                open the search page over the store (needs `pip install openspec-store[ui]`)
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import click
 
-from . import __version__, checkout as co, evidence as ev, locations, publish as pub, registry as store_registry, register as reg, repo as repos
+from . import __version__, checkout as co, evidence as ev, locations, move as mv, registry as store_registry, register as reg, repo as repos
 
 SKILL = "openspec-store"
 STORE_ID = "openspec-store"
@@ -443,47 +443,49 @@ def _remove_store(store_id: str, checkout: Path, stores: dict[str, Path], dry_ru
         raise click.ClickException("the store is archived, but these steps failed and are left to do:\n  " + "\n  ".join(failed))
 
 
-@main.command("publish", short_help='Move a store to another checkout (private <-> public).')
+@main.command("move", short_help='Move a store to another checkout (private <-> public, or any two).')
 @click.argument("store_id")
 @click.option("--from", "from_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
               help="The checkout the store is in (default: where `openspec store list` has it).")
 @click.option("--to", "to_path", type=click.Path(exists=True, file_okay=False, path_type=Path), default=None,
-              help="The checkout to move it to (default: the one holding the registered openspec-store folder).")
+              help="The checkout to move it to (default: the one holding the registered openspec-store folder, the public one).")
 @click.option("--check", is_flag=True, help="Run the checks (refusals, repo visibility, audit) and change nothing.")
 @click.option("--dry-run", is_flag=True, help="Run the checks, say every step, and change nothing.")
-@click.option("--force", is_flag=True, help="Go on although the repo is not public or the audit found something. Refusals still stop it.")
+@click.option("--force", is_flag=True, help="Go on although the repo is not public or the audit found something (when the target is public). Refusals still stop it.")
 @click.option("--no-commit", is_flag=True, help="Leave the changes staged in both checkouts instead of committing them.")
-def publish_cmd(store_id: str, from_path: Path | None, to_path: Path | None, check: bool, dry_run: bool, force: bool,
+def move_cmd(store_id: str, from_path: Path | None, to_path: Path | None, check: bool, dry_run: bool, force: bool,
                 no_commit: bool) -> None:
-    """Move the store STORE_ID to another checkout, if its code repo is public and the store holds nothing private.
+    """Move the store STORE_ID from one checkout to another (--from, --to).
 
-    Checks first: nothing in the way (the target lacks the store, the source store has no uncommitted changes), the code repo is
-    public (asked of `gh`), and an audit of the store's files (credentials, home paths, personal emails, private repos).
+    Checks first: nothing in the way (the target lacks the store, the source store has no uncommitted changes). When the target
+    checkout is public, or not known to be private (its `origin` is asked of `gh`), also that the code repo is public and an audit
+    of the store's files (credentials, home paths, personal emails, private repos) finds nothing. Moving to a private checkout needs
+    no such check.
     Then the store's folder is copied to the target, registered there, archived in the source under ARCHIVE/, the two registries
     and README tables are updated, and each checkout gets one commit (none with --no-commit). It never pushes. If a step fails,
     the steps already done are undone.
     """
-    plan = pub.make_plan(store_id, registered_stores(), from_path, to_path)
-    report = pub.check(plan, force=force)
+    plan = mv.make_plan(store_id, registered_stores(), from_path, to_path)
+    report = mv.check(plan, force=force)
     for line in report.lines():
         click.echo(line)
-    if force and (report.findings or report.visibility is None):
+    if force and report.gated and (report.findings or report.visibility is None):
         click.echo("note      : --force given: the visibility check and the audit do not stop this")
     if check and not dry_run:
         raise SystemExit(0 if report.ok else 1)
     if dry_run:
-        for line in pub.steps(plan, has_location=store_id in locations.load(plan.source), forced=force):
+        for line in mv.steps(plan, has_location=store_id in locations.load(plan.source), forced=force and report.gated):
             click.echo(("would " if report.ok else "would (blocked above) ") + line)
         click.echo("dry run: nothing changed")
         raise SystemExit(0 if report.ok else 1)
     if not report.ok:
         raise SystemExit(1)
     note = ""
-    if force:
-        note = (f"Published with --force: the visibility check was skipped and {len(report.findings)} audit finding(s) were let through.")
-    for line in pub.apply(plan, commit=not no_commit, forced_note=note):
+    if force and report.gated:
+        note = (f"Moved with --force: the visibility check was skipped and {len(report.findings)} audit finding(s) were let through.")
+    for line in mv.apply(plan, commit=not no_commit, forced_note=note):
         click.echo(line if line.startswith("warning:") else f"done      : {line}")
-    click.echo(f"published : {store_id} ({plan.source.name} -> {plan.target.name})" + ("; changes are staged, not committed" if no_commit else ""))
+    click.echo(f"moved     : {store_id} ({plan.source.name} -> {plan.target.name})" + ("; changes are staged, not committed" if no_commit else ""))
     click.echo(f"Next: push both checkouts (`git -C {plan.target} push`, `git -C {plan.source} push`); nothing was pushed. On another machine, pull "
                f"both and run `openspec store unregister {store_id}` then `openspec store register {plan.dst_dir} --id {store_id}`.")
 
