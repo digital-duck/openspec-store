@@ -34,6 +34,7 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 | [cve-coder](https://github.com/digital-duck/cve-coder) | `cve-coder` | integrated |  |
 | [dd-chat](https://github.com/digital-duck/dd-chat) | `dd-chat` | integrated |  |
 | [spl-py](https://github.com/digital-duck/SPL.py) | `spl-py` | integrated | SPL language and the `spl3` CLI (the code repo's directory is `SPL.py`; the store id `spl-py` avoids the dot in names) |
+| [openspec-console](https://github.com/digital-duck/openspec-console) | `ui` | integrated | audit and approval console over OpenSpec for Claude Code (the GitHub repo is `openspec-console`, the local folder is `openspec-ui`; the store id is `ui`) |
 <!-- registry:end -->
 
 The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).

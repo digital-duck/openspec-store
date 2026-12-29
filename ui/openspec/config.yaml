@@ -1,0 +1,55 @@
+schema: spec-driven-verify
+
+# This folder is the graph-store store `ui`; the openspec-ui repo points here with `store: ui` in its openspec/config.yaml.
+
+context: |
+  openspec-ui is a local console beside a repo's OpenSpec documents (roadmap, specs, changes)
+  with a chat with Claude Code. It is not a general chat. Its value is that what the agent
+  said and did, and what the developer answered, is recorded and can be read back (Chat Log).
+  Nothing is required before a workflow step: no approval blocks another. Permission prompts
+  and the agent's questions wait for the developer; that is the only gate.
+  Naming: U = the agent, I = the human developer.
+
+  Stack (v1 POC): Streamlit thin client (demo only) + FastAPI engine + SQLite.
+  - Streamlit holds no business logic; it only renders API payloads and submits
+    answers, so a later React/enterprise frontend replaces it without engine changes.
+  - FastAPI owns the chat, the Claude Code runner, the roadmap commands (`graph-store`)
+    and the log. The agent works in the developer's own checkout.
+  - The agent is Claude Code (`claude -p` or the Agent SDK), always behind a single
+    runner interface.
+
+  Sources of truth: git and the `openspec/` directory are canonical. The database
+  stores extra metadata (the chat log, turn costs) and is history, not a place where a
+  decision lives. Old tables of the retired gated workflow stay as history.
+
+  Database layer: all access goes through a repository layer (SQLAlchemy/SQLModel,
+  Alembic migrations). SQLite is the v1 backend; an enterprise database replaces it
+  later by changing configuration. No SQLite-only SQL. Use UUID primary keys, UTC
+  timestamps, JSON columns for payloads, and carry user_id and workspace_id
+  from day one even though v1 is single-user.
+
+  Scope of v1: single-user, runs on the developer's own computer or own server, demo target is
+  an existing real work repo. Local pytest/npm output is the evidence; CI integration
+  and PM-facing exports are out of scope. Enterprise concerns (auth, RBAC, retention
+  and access control of stored code/traces) are v2 and must not be assumed solved.
+
+  Traceability claim: we record what the agent said and did (messages, actions,
+  permission answers). Command output and hidden reasoning are not captured; never claim they are.
+
+rules:
+  proposal:
+    - State what is out of scope, explicitly.
+    - Say whether the change adds, changes or removes a point where the developer must answer before the agent goes on.
+  design:
+    - Say where each piece of state lives (git/openspec files vs database).
+    - Keep Streamlit free of business logic; note anything that would block a React swap.
+    - Never use database-engine-specific features.
+  specs:
+    - Express recorded behavior and permission handling as testable scenarios.
+  tasks:
+    - Keep tasks small enough to verify with a local pytest run.
+
+operations:
+  archive:
+    guidance:
+      - explore, security, verify and review are not required documents. Their absence alone is not a reason to warn or to ask for confirmation.

@@ -1,0 +1,752 @@
+decisions:
+- id: 2866d650abca4c56a988fef19e60c01e
+  change: add-console-actions
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-23T22:01:23+00:00'
+  status: answered
+  conversation: 325b4ddd-4d6a-47d3-abf3-745340600e8c
+  questions:
+  - question: For team use of the Console on a cloud VM, what should teammates be able to do together first? This decides
+      whether today's engine is enough or it needs logins, per-change worktrees and API credentials.
+    multiSelect: false
+    options:
+    - label: Own engine, share by git (Recommended)
+      description: Each person has their own engine on a VM, reached over SSH, with their own Claude sign-in. Specs and decisions
+        are shared through git. Little or no code; mainly a setup guide and a trial.
+    - label: Shared view and approvals
+      description: One server where everyone logs in, reads specs and chat logs, and approves or answers under their own name.
+        Only one person or a few run the agent. Needs login and roles.
+    - label: Everyone runs the agent
+      description: One server where all teammates run agent turns, even on the same repo. Needs login, API credentials, a
+        worktree per change, branch push, and later sandboxes.
+  answers:
+    ? For team use of the Console on a cloud VM, what should teammates be able to do together first? This decides whether
+      today's engine is enough or it needs logins, per-change worktrees and API credentials.
+    : Everyone runs the agent
+  by: local
+  at: '2026-12-23T22:09:37+00:00'
+- id: 43dc31379008402cb7081fca4354d9e8
+  change: add-console-actions
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-23T22:09:51+00:00'
+  status: answered
+  conversation: 325b4ddd-4d6a-47d3-abf3-745340600e8c
+  questions:
+  - question: On the shared server, any teammate's agent can run commands. Without sandboxes, all agents share one server
+      account, so one could read another's files or the server's git and API credentials. Who will use the first version?
+    multiSelect: false
+    options:
+    - label: Small trusted team (Recommended)
+      description: A few colleagues who already have access to the same repos. Sandboxes come last, so you get a usable pilot
+        sooner. The shared-account risk is accepted and documented.
+    - label: Mixed access from day one
+      description: People with different repo access, or several teams. Each turn must run in its own container with limited
+        credentials before anyone else is let in, so sandboxes move ahead of the pilot.
+  answers:
+    ? On the shared server, any teammate's agent can run commands. Without sandboxes, all agents share one server account,
+      so one could read another's files or the server's git and API credentials. Who will use the first version?
+    : Small trusted team (Recommended), I should clarify my previous answer, by every team-mate can run agent, I mean in the
+      cloud VM, everyone can work on their explore/design/apply/archive independently, warn and block if contention exists,
+      it is up to backend to decide if multiple agents are needed and invoked
+  by: local
+  at: '2026-12-23T22:13:35+00:00'
+- id: 57b6e7f426a94f0cb90811a8d678691f
+  change: add-change-worktrees
+  stage: explore
+  asked_by: agent
+  asked_at: '2026-12-23T22:56:59+00:00'
+  status: answered
+  conversation: 325b4ddd-4d6a-47d3-abf3-745340600e8c
+  questions:
+  - question: In Coder, where will the Console engine run for the team? This decides how the add-change-worktrees design stops
+      two people from working on the same change, and how decisions.yaml is protected.
+    multiSelect: false
+    options:
+    - label: One engine per workspace (Recommended)
+      description: Each teammate runs their own Console in their own Coder workspace, with their own clones and git sign-in.
+        Isolation comes from Coder. A person's claim on a change must be shared through git, and decisions.yaml is merged
+        by git; the file lock only protects writers inside one workspace.
+    - label: One shared engine
+      description: One Coder workspace hosts the engine for everybody, with one shared graph-store checkout. The engine blocks
+        collisions directly and the file lock covers everyone. Login, real names and separate git credentials must still be
+        built.
+  answers:
+    ? In Coder, where will the Console engine run for the team? This decides how the add-change-worktrees design stops two
+      people from working on the same change, and how decisions.yaml is protected.
+    : One shared engine, we likely use AWS ECS web app to host the OpenSpec UI agent
+  by: local
+  at: '2026-12-23T22:58:04+00:00'
+- id: 4325afa04f2f4af98e630cbe510db2a3
+  change: add-console-actions
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-24T02:06:52+00:00'
+  status: answered
+  conversation: 325b4ddd-4d6a-47d3-abf3-745340600e8c
+  questions:
+  - question: Archive `add-console-actions`? All 4 documents and 6 of 6 tasks are complete, but its specs are not in the main
+      specs yet. Syncing would add 5 requirements to `agent-console` (workflow buttons, document links, saving an exploration,
+      waiting for decisions, Decisions view), add 2 to `audit-trail` (decisions file, optional approval) and update 1 in `roadmap-page`
+      (the view is picked from a dropdown). Nothing is removed.
+    multiSelect: false
+    options:
+    - label: Sync now (recommended)
+      description: Update the three main specs, check them, then move the change to archive/2026-12-23-add-console-actions.
+    - label: Archive without syncing
+      description: Move the change to the archive and leave the main specs as they are. They would then not describe the buttons
+        and decisions that are already built.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? Archive `add-console-actions`? All 4 documents and 6 of 6 tasks are complete, but its specs are not in the main specs
+      yet. Syncing would add 5 requirements to `agent-console` (workflow buttons, document links, saving an exploration, waiting
+      for decisions, Decisions view), add 2 to `audit-trail` (decisions file, optional approval) and update 1 in `roadmap-page`
+      (the view is picked from a dropdown). Nothing is removed.
+    : Sync now (recommended)
+  by: local
+  at: '2026-12-24T02:06:59+00:00'
+- id: c48c80bfafe94bd99a99e60e756f6391
+  change: add-change-worktrees
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-24T20:37:33+00:00'
+  status: answered
+  conversation: 325b4ddd-4d6a-47d3-abf3-745340600e8c
+  questions:
+  - question: 'Archive `add-change-worktrees`? All documents and 18 of 18 tasks are complete. Its specs are not in the main
+      specs yet: syncing would create a new `change-worktrees` spec (6 requirements), add 4 requirements to `agent-console`
+      and update 1, add 2 to `agent-runner` and update 2, and add 1 to `audit-trail`. Nothing is removed.'
+    multiSelect: false
+    options:
+    - label: Sync now (recommended)
+      description: Update the main specs (without hard line wraps), check them, then move the change to archive/2026-12-24-add-change-worktrees.
+    - label: Archive without syncing
+      description: Move the change and leave the main specs as they are, so they would not describe worktrees.
+    - label: Cancel
+      description: Change nothing.
+  answers:
+    ? 'Archive `add-change-worktrees`? All documents and 18 of 18 tasks are complete. Its specs are not in the main specs
+      yet: syncing would create a new `change-worktrees` spec (6 requirements), add 4 requirements to `agent-console` and
+      update 1, add 2 to `agent-runner` and update 2, and add 1 to `audit-trail`. Nothing is removed.'
+    : Sync now (recommended)
+  by: local
+  at: '2026-12-24T20:37:49+00:00'
+- id: 69aabe0a2ff7438789954f55869bf5e4
+  change: add-sync-now-toggle
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-26T19:37:06+00:00'
+  status: answered
+  conversation: 52bcbd88-0d77-4e5e-b41d-b74297aa1d57
+  questions:
+  - question: '`add-sync-now-toggle` has 3 of 8 tasks unticked: 2.2 your look at the sidebar row, 3.2 run the whole suite
+      once, and 3.3 your check of a batch archive with Sync Now on and off. The suite did pass earlier in this session (699
+      passed, 3 opt-in tests skipped), with this toggle''s code in place. The other two are checks only you can do. Archive
+      anyway?'
+    multiSelect: false
+    options:
+    - label: Archive anyway
+      description: Archives with the 3 tasks left unticked, and the summary says so.
+    - label: I did the checks
+      description: You confirm 2.2 and 3.3 are done. I tick all three tasks (3.2 from the earlier run), then archive.
+    - label: Cancel
+      description: Nothing is changed; the change stays open.
+  - question: 'The change adds two requirements to the `agent-console` spec that are not in the main spec yet: "Sync Now answers
+      the archive''s sync question ahead of time" and "Sync Now is separate from Accept All and decides only the sync question".
+      Nothing is modified or removed. Sync them before archiving?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Adds both requirements to the main `agent-console` spec, checks the result, then archives.
+    - label: Archive without syncing
+      description: Archives the change; the main spec will not mention Sync Now.
+    - label: Cancel
+      description: Nothing is changed; the change stays open.
+  answers:
+    ? '`add-sync-now-toggle` has 3 of 8 tasks unticked: 2.2 your look at the sidebar row, 3.2 run the whole suite once, and
+      3.3 your check of a batch archive with Sync Now on and off. The suite did pass earlier in this session (699 passed,
+      3 opt-in tests skipped), with this toggle''s code in place. The other two are checks only you can do. Archive anyway?'
+    : I did the checks
+    ? 'The change adds two requirements to the `agent-console` spec that are not in the main spec yet: "Sync Now answers the
+      archive''s sync question ahead of time" and "Sync Now is separate from Accept All and decides only the sync question".
+      Nothing is modified or removed. Sync them before archiving?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-26T19:37:40+00:00'
+- id: 0384393234454e61afc89716191b537e
+  change: widen-accept-all-cleanup
+  stage: build
+  document: tasks
+  asked_by: user
+  status: approved
+  fingerprint: sha256:8b5578c4252d2c851d96fda5546d39e73b0702073aa0a118a8caca021a322806
+  by: local
+  at: '2026-12-26T19:39:51+00:00'
+- id: fe61a55aaf194979bd82e2fe9d937d71
+  change: add-hosted-console
+  stage: explore
+  asked_by: agent
+  asked_at: '2026-12-26T20:11:22+00:00'
+  status: answered
+  conversation: 69a4932a-a36c-4b0f-b676-5c101b2f51be
+  questions:
+  - question: How should you reach the cloud server's Console from your two locations? The Console can run shell commands,
+      so whoever gets in controls the server.
+    multiSelect: false
+    options:
+    - label: Private network (Recommended)
+      description: Tailscale or similar on the server and your machines. No port is open to the internet and no login code
+        is needed. Both locations must allow you to install the client.
+    - label: Public HTTPS + login
+      description: A domain name with a login in front (an access-controlled tunnel, or a reverse proxy with sign-in). Works
+        from any browser with nothing installed, but the login page is on the internet and is one more thing to maintain.
+    - label: SSH tunnel
+      description: Forward the page's port over SSH. Needs only an SSH client and key at each location, but you must open
+        the tunnel each time and SSH is open to the internet.
+  - question: What should happen to the Chat Log and settings on your current machine when the cloud server becomes the main
+      Console?
+    multiSelect: false
+    options:
+    - label: Copy once, then server only (Recommended)
+      description: Copy the database and settings to the server once. After that the server holds the one history. Old conversations
+        can be read there, but continuing one starts a new Claude session.
+    - label: Start fresh on the server
+      description: The server begins with an empty Chat Log. The old one stays on your current machine. Specs, changes and
+        decisions come from GitHub either way.
+    - label: Keep both in use
+      description: Each machine runs its own Console with its own separate Chat Log. Only what you push to GitHub is shared
+        between them.
+  answers:
+    ? How should you reach the cloud server's Console from your two locations? The Console can run shell commands, so whoever
+      gets in controls the server.
+    : Private network (Recommended)
+    What should happen to the Chat Log and settings on your current machine when the cloud server becomes the main Console?: Copy
+      once, then server only (Recommended)
+  by: local
+  at: '2026-12-26T20:13:04+00:00'
+- id: 923b987085ce4815a065a2d70056c7e8
+  change: add-hosted-console
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T00:43:25+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: 'add-hosted-console has 6 of 20 tasks unfinished. All are your cutover steps: install the private network (4.1),
+      set up the mini-PC (4.2), check access (4.3), power-cycle test (4.4), move the history (4.5), set up backup downloads
+      (4.6). If archived, its specs are synced into the main specs and those 6 stay unticked in the archive. Archive now?'
+    multiSelect: false
+    options:
+    - label: Wait until cutover (Recommended)
+      description: Keep the change open so the unfinished steps stay visible; nothing is moved or synced.
+    - label: Archive anyway
+      description: Sync the specs and archive with 6 tasks incomplete. The runbook still lists the steps.
+  answers:
+    ? 'add-hosted-console has 6 of 20 tasks unfinished. All are your cutover steps: install the private network (4.1), set
+      up the mini-PC (4.2), check access (4.3), power-cycle test (4.4), move the history (4.5), set up backup downloads (4.6).
+      If archived, its specs are synced into the main specs and those 6 stay unticked in the archive. Archive now?'
+    : separate them out as new change as verification tasks, I will setup mini-PC  in 10 days, let us archive current change
+      first
+  by: local
+  at: '2026-12-28T00:45:40+00:00'
+- id: 0a2e6d06ef8d4aa5843446cd6fd205ad
+  change: add-console-setup
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-28T01:56:32+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: The general runbook in hosted-server.md is already public on GitHub, and the README links to it. Your two-location
+      diagram and momagrid section were never committed. What should move to the private zinets repo (docs/private-cloud/)?
+    multiSelect: false
+    options:
+    - label: Personal parts only (Recommended)
+      description: Move the two-location diagram and momagrid section to zinets, and the untracked mini-PC setup guide with
+        them. The general runbook stays public and its links keep working.
+    - label: Move the whole file
+      description: hosted-server.md leaves openspec-ui and I remove the links to it in the README, design doc and code. Public
+        users lose the server instructions; old versions stay in git history.
+    - label: Copy whole, trim public
+      description: Put a full copy in zinets to brainstorm in, and remove only your personal sections from the public file.
+  answers:
+    ? The general runbook in hosted-server.md is already public on GitHub, and the README links to it. Your two-location diagram
+      and momagrid section were never committed. What should move to the private zinets repo (docs/private-cloud/)?
+    : Move the whole file
+  by: local
+  at: '2026-12-28T01:57:02+00:00'
+- id: 29ad8a7b22ad4cd391955828e6775234
+  change: add-console-setup
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-28T02:09:19+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: Which models may Pi use from the Console? Pi's docs list no Claude plan sign-in, Pi has no saved sign-in here,
+      and your shell holds API keys (OpenAI, Gemini, DeepSeek, OpenRouter and others) that would be billed per use. The Console
+      currently strips Anthropic keys so that only your subscription is used.
+    multiSelect: false
+    options:
+    - label: No per-use keys (Recommended)
+      description: Ollama (local, later momagrid) and plans you sign in to with Pi, such as ChatGPT. API keys are removed
+        from Pi's environment.
+    - label: API keys allowed
+      description: Pi may use any key in the environment. More models, billed per use, and the Console shows which model ran.
+  - question: Pi runs every tool without asking. When the Console runs Pi, what should wait for your approval?
+    multiSelect: false
+    options:
+    - label: Edits and commands (Recommended)
+      description: Reading and searching run freely; every file change, shell command and other tool waits for you. Accept
+        All still works.
+    - label: Commands only
+      description: File changes inside the repo and its store run freely; shell commands, other tools and writes elsewhere
+        wait.
+    - label: Nothing
+      description: Pi as it is in the terminal. Breaks the Console's rule that permission prompts are its one gate.
+  - question: You asked for proposal, design and tasks. The store's workflow also expects spec files (the testable behaviour)
+      before tasks. Should I write those too?
+    multiSelect: false
+    options:
+    - label: Yes, add specs (Recommended)
+      description: proposal, specs, design and tasks, validated with --strict.
+    - label: Only the three
+      description: proposal, design and tasks. The change will not validate or archive cleanly until specs are added.
+  answers:
+    ? Which models may Pi use from the Console? Pi's docs list no Claude plan sign-in, Pi has no saved sign-in here, and your
+      shell holds API keys (OpenAI, Gemini, DeepSeek, OpenRouter and others) that would be billed per use. The Console currently
+      strips Anthropic keys so that only your subscription is used.
+    : I like to evaluate Pi using opensource models vs Claude Code using Claude models, plan to use it as a backup when claude-code
+      hits session limit
+    Pi runs every tool without asking. When the Console runs Pi, what should wait for your approval?: Commands only
+    ? You asked for proposal, design and tasks. The store's workflow also expects spec files (the testable behaviour) before
+      tasks. Should I write those too?
+    : Yes, add specs (Recommended)
+  by: local
+  at: '2026-12-28T02:12:07+00:00'
+- id: a062fe8b72c742d68043cb4a8fb5a8b1
+  change: add-pi-agent
+  stage: design
+  document: tasks
+  asked_by: user
+  status: approved
+  fingerprint: sha256:6b728ab8a020af0dd4bda8a9e1b2741443a4616ddd53e563742772adb56a5a72
+  by: local
+  at: '2026-12-28T02:33:41+00:00'
+- id: f7f87ad483544bbd996f14991c446dc1
+  change: add-pi-agent
+  stage: design
+  document: design
+  asked_by: user
+  status: approved
+  fingerprint: sha256:3f787c32291ce66b082f5e2d8e2fb08f026d5ea25523e7ff203366bc9e3fe765
+  by: local
+  at: '2026-12-28T02:33:47+00:00'
+- id: c7bd7d86a9764bef8566b0659fc15a86
+  change: add-pi-agent
+  stage: design
+  document: proposal
+  asked_by: user
+  status: approved
+  fingerprint: sha256:9e1b4a77b0b57f3d883afd4cbf849b961c0487b545b8e76f0cf0e9aca01232e8
+  by: local
+  at: '2026-12-28T02:33:54+00:00'
+- id: ce39323be8ff47f99cc500c3b26814f5
+  change: custom-schema
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T13:18:58+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: Should security.md be written for every change in the spec-driven-verify schema, or only for some?
+    multiSelect: false
+    options:
+    - label: Every change (Recommended)
+      description: Written after the proposal, before tasks. Two lines when there is nothing security-relevant.
+    - label: Only risky changes
+      description: Written when a change touches sign-in, permissions, network, secrets or running commands. Less paper, but
+        relies on spotting it.
+  - question: Should I add security.md and the 'review names its commit' fix to the planning documents of custom-schema (planning
+      only, no code yet)?
+    multiSelect: false
+    options:
+    - label: Yes, into custom-schema (Recommended)
+      description: Updates its proposal, design, specs, tasks and explore.md; its verify.md is revised later with the build.
+    - label: Yes, as a new change
+      description: Leaves custom-schema as built, for you to sign off and archive first.
+    - label: Not yet
+      description: Keep discussing; nothing is written.
+  answers:
+    Should security.md be written for every change in the spec-driven-verify schema, or only for some?: I think it should
+      be for every change, but NOT mandatory, this is agent's assessment, and human can review, if scored critical and high,
+      then must be dealt with as part of change
+    ? Should I add security.md and the 'review names its commit' fix to the planning documents of custom-schema (planning
+      only, no code yet)?
+    : absolutely, must have name so it will be auditable and accountable, if scored high or critical, add new change, basically,
+      we can later on analyze security related changes
+  by: local
+  at: '2026-12-28T13:25:09+00:00'
+- id: 518548bfa08240609d48c77635a912d6
+  change: custom-schema
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T13:25:17+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: You said a High or Critical risk must be dealt with as part of the change, and also 'add new change'. Which
+      should happen when security.md scores a risk High or Critical?
+    multiSelect: false
+    options:
+    - label: Fix here, new if outside (Recommended)
+      description: Risks this change introduces are fixed within it. A High or Critical flaw that already existed gets its
+        own change, named security-<topic>.
+    - label: Always a new change
+      description: Every High or Critical risk gets its own security-<topic> change, linked from this one, so all can be listed
+        later.
+    - label: Always in this change
+      description: Fixed as tasks of the current change; security.md is what you search later for analysis.
+  - question: By 'must have name' for auditing and accountability, which name did you mean?
+    multiSelect: true
+    options:
+    - label: Who assessed and accepted
+      description: security.md and review.md record the agent and model that scored each risk, and the person who reviewed
+        or accepted it.
+    - label: A recognisable change name
+      description: Security work is named security-<topic> so it can be found and analysed later.
+  answers:
+    ? You said a High or Critical risk must be dealt with as part of the change, and also 'add new change'. Which should happen
+      when security.md scores a risk High or Critical?
+    : Always a new change
+    By 'must have name' for auditing and accountability, which name did you mean?: I mean a developer's name or someone independent
+      from security team
+  by: local
+  at: '2026-12-28T13:27:25+00:00'
+- id: 02b59c4ab66b4606ae8ff834ade01b08
+  change: custom-schema
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T13:35:33+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: Should I update custom-schema's planning documents so that (a) tasks depends on security, so /openspec-propose
+      writes security.md for every change, and (b) a sign-off records your git user.name instead of 'local'? Notifications
+      would be noted in explore.md as a future idea.
+    multiSelect: false
+    options:
+    - label: Yes, both (Recommended)
+      description: Planning documents only; built when you next apply custom-schema.
+    - label: Only security order
+      description: Fix (a); you set OPENSPEC_UI_USER_ID yourself for the name.
+    - label: Not yet
+      description: Nothing is written.
+  answers:
+    ? Should I update custom-schema's planning documents so that (a) tasks depends on security, so /openspec-propose writes
+      security.md for every change, and (b) a sign-off records your git user.name instead of 'local'? Notifications would
+      be noted in explore.md as a future idea.
+    : Yes, both (Recommended)
+  by: local
+  at: '2026-12-28T13:36:14+00:00'
+- id: 430a19f3b5764c4b88478bb4feb583be
+  change: custom-schema
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T14:10:51+00:00'
+  status: answered
+  conversation: 88309133-a1a5-432a-9e64-7659c2f32174
+  questions:
+  - question: custom-schema is already fully planned. What did you want Design to do? (Check 7 of its verify.md needs a new
+      change, so that security.md gets written.)
+    multiSelect: false
+    options:
+    - label: Show-the-git-name change
+      description: 'Plan a small real change: record your name on your answers in decisions.yaml too, not only on approvals
+        (they still say ''local'').'
+    - label: Archive notice change
+      description: Plan a non-blocking notice when archiving a change with an unsigned verify.md or unticked tasks.
+    - label: Revise custom-schema
+      description: You have something to change in its plan; tell me what.
+    - label: Nothing
+      description: Pressed by mistake; leave everything as it is.
+  answers:
+    ? custom-schema is already fully planned. What did you want Design to do? (Check 7 of its verify.md needs a new change,
+      so that security.md gets written.)
+    : Nothing
+  by: local
+  at: '2026-12-28T14:11:26+00:00'
+- id: 502ec7663f6e47d0981e9d402674f948
+  change: verify-hosted-console
+  stage: design
+  asked_by: agent
+  asked_at: '2026-12-28T14:40:51+00:00'
+  status: answered
+  conversation: 7cf6bf8a-add4-48be-8ca5-955e0c7946a4
+  questions:
+  - question: For a mobile OpenSpec Console, what do you mainly want to do from your phone? This sets how much layout work
+      is needed.
+    multiSelect: false
+    options:
+    - label: Monitor and answer (Recommended)
+      description: See the board and running turns, answer permission requests and agent questions, send short messages. A
+        focused layout change.
+    - label: Also read documents
+      description: The above, plus comfortably reading proposals, specs and tasks. Needs the list-and-document layout reworked.
+    - label: Everything on desktop
+      description: Also batch apply/archive, Settings, setup and Chat Log. The most work, and Streamlit may limit it.
+    - label: Just access for now
+      description: Get the phone connected through the hosted setup and decide after using it.
+  answers:
+    For a mobile OpenSpec Console, what do you mainly want to do from your phone? This sets how much layout work is needed.: access
+      to monitor and answer and read/review docs, good for on-the-go and away from desktop interaction
+  by: local
+  at: '2026-12-28T14:42:57+00:00'
+- id: 0adaa15ccf414320ab61caa0c839917b
+  change: add-mobile-access
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T19:06:12+00:00'
+  status: answered
+  conversation: a4c169e8-8132-473a-99be-467f84c84ab9
+  questions:
+  - question: What is the main reason to move the OpenSpec Console's pages from Streamlit to Vue.js? It decides how much to
+      port first and whether it should wait for your phone check in add-mobile-access.
+    multiSelect: false
+    options:
+    - label: Phone and chat feel
+      description: Streamlit's reruns, drawer and layout limits get in the way. Port the Console page and chat first; the
+        other pages stay on Streamlit for now.
+    - label: Team or enterprise use
+      description: Several people on a shared server. Login, user names and access rules shape the design, so it is much more
+        than a front-end port.
+    - label: Demo and polish
+      description: It should look like a product to colleagues. Board and document views matter first.
+    - label: Just exploring
+      description: No commitment yet; compare cost and benefit before deciding whether to do it at all.
+  answers:
+    ? What is the main reason to move the OpenSpec Console's pages from Streamlit to Vue.js? It decides how much to port first
+      and whether it should wait for your phone check in add-mobile-access.
+    : Team or enterprise use
+  by: local
+  at: '2026-12-28T19:43:10+00:00'
+- id: 45dc4235e8f84a92938ac43399dd5c50
+  change: add-mobile-access
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-28T19:43:27+00:00'
+  status: answered
+  conversation: a4c169e8-8132-473a-99be-467f84c84ab9
+  questions:
+  - question: 'Where does team use of the OpenSpec Console stand at your workplace? This decides what comes first: login and
+      user identity in the engine, or a Vue.js front end.'
+    multiSelect: false
+    options:
+    - label: Not approved yet
+      description: 'You still need to convince colleagues. A demo comes first: keep Streamlit, or build a small Vue slice
+        (board and documents) if looks matter.'
+    - label: Pilot is planned
+      description: A small team will use it. Start a change for identity and access in the engine; the Vue port follows.
+    - label: Planning ahead
+      description: No date or audience yet. Record the findings and build nothing now.
+    - label: Vue is required
+      description: Your workplace expects a Vue front end regardless. Plan the port now, with user identity designed into
+        it from the start.
+  answers:
+    ? 'Where does team use of the OpenSpec Console stand at your workplace? This decides what comes first: login and user
+      identity in the engine, or a Vue.js front end.'
+    : Not approved yet
+  by: local
+  at: '2026-12-28T19:44:57+00:00'
+- id: faf5b5208e534d95890b9091bdf87b44
+  change: null
+  stage: explore
+  asked_by: agent
+  asked_at: '2026-12-29T15:33:45+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'test-evidence-audit: where should the link between a spec scenario and its test be written?'
+    multiSelect: false
+    options:
+    - label: In the test only (Recommended)
+      description: The test's docstring names the scenario ID. A script generates the list of file and test name per scenario,
+        saved with the change at archive. Renaming a test cannot leave a stale citation.
+    - label: Test and spec both
+      description: 'As you described: the docstring names the ID and the spec also cites tests/test_x.py: test_name. Readable
+        in the spec itself; a check must catch the two disagreeing.'
+  - question: What should happen when a scenario has no test citing it? The project's rule today is that nothing blocks a
+      workflow step.
+    multiSelect: false
+    options:
+    - label: Report, don't block (Recommended)
+      description: The gap is listed when building and archiving, and you decide. Fits the current rule.
+    - label: Block archive
+      description: A change cannot be archived with an uncited scenario unless it is marked as manual or waived with a reason.
+  - question: Existing specs hold about 315 scenarios in 13 capabilities, none with an ID. How much should this change cover?
+    multiSelect: false
+    options:
+    - label: change-board pilot (Recommended)
+      description: Add IDs and citations for its 34 scenarios to prove the format. Others get them when a later change touches
+        them.
+    - label: All capabilities
+      description: Gaps everywhere are visible at once, but it is a much larger change with many tests to read and tag.
+    - label: New scenarios only
+      description: No backfill; only scenarios added or modified from now on get IDs.
+  - question: Which repos should the rule and the checking script serve?
+    multiSelect: false
+    options:
+    - label: openspec-ui only (Recommended)
+      description: Rule in the ui store's spec-driven-verify schema, script in this repo. Extend to other repos once it has
+        proved useful.
+    - label: All graph-store repos
+      description: A shared tool and schema for every repo in the store; wider design, including non-pytest tests.
+  answers:
+    'test-evidence-audit: where should the link between a spec scenario and its test be written?': Test and spec both
+    What should happen when a scenario has no test citing it? The project's rule today is that nothing blocks a workflow step.: Report,
+      don't block (Recommended)
+    Existing specs hold about 315 scenarios in 13 capabilities, none with an ID. How much should this change cover?: New scenarios
+      only, we will verify it in the current change = test-evidence-audit
+    Which repos should the rule and the checking script serve?: can we make this configurable in Settings page? for now, openspec-ui
+      only as prototyping
+  by: local
+  at: '2026-12-29T15:36:57+00:00'
+- id: f0c3098c56b646f9b34373fcafe9f5cb
+  change: null
+  stage: explore
+  asked_by: agent
+  asked_at: '2026-12-29T15:48:43+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: Where should the evidence report command live? test-evidence-audit currently plans it as `openspec-console evidence`.
+    multiSelect: false
+    options:
+    - label: openspec-store (Recommended)
+      description: '`openspec-store evidence --repo X --change Y`, as a new change in the openspec-store store. It runs whenever
+        asked; the Console switch only controls the agent''s instructions.'
+    - label: Keep in openspec-console
+      description: One change in one repo, quicker to prototype, but usable only where the Console is installed. It can move
+        later.
+  - question: Should we also backfill links for work already archived, so a report on it shows real evidence?
+    multiSelect: false
+    options:
+    - label: Pilot add-dashboard-page (Recommended)
+      description: Add IDs and links for the 34 change-board scenarios, starting from the table I made, and close or list
+        its partial rows.
+    - label: On request later
+      description: Build the command first; backfill a change only when you want to audit it.
+    - label: No backfill
+      description: Only new scenarios are linked, as you chose earlier.
+  answers:
+    Where should the evidence report command live? test-evidence-audit currently plans it as `openspec-console evidence`.: we
+      should keep it in openspec-store as core functionality, openspec-console is the UI layer
+    Should we also backfill links for work already archived, so a report on it shows real evidence?: Pilot add-dashboard-page
+      (Recommended)
+  by: local
+  at: '2026-12-29T15:50:06+00:00'
+- id: 59692de1e3a2486fba983e8f26ee5ed8
+  change: fix-specs-view
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-29T16:15:30+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'Another session seems to be applying fix-specs-view right now: at 11:14 code and tests for tasks 1.1–1.3 appeared
+      in openspec-ui and those tasks got ticked, none of it by me. A terminal `claude` session is open in this repo (running
+      since Sunday), which may be it. I have edited nothing. What should I do?'
+    multiSelect: false
+    options:
+    - label: Stop here (Recommended)
+      description: Leave the other session to finish, so two agents don't overwrite each other's edits.
+    - label: I stopped it, continue
+      description: You have stopped the other session. I review its work for 1.1–1.3 and carry on with 2.1–3.2.
+  answers:
+    ? 'Another session seems to be applying fix-specs-view right now: at 11:14 code and tests for tasks 1.1–1.3 appeared in
+      openspec-ui and those tasks got ticked, none of it by me. A terminal `claude` session is open in this repo (running
+      since Sunday), which may be it. I have edited nothing. What should I do?'
+    : sorry, I was working in another session on "fix-specs-view" change, but it is done now, you can proceed
+  by: local
+  at: '2026-12-29T16:31:48+00:00'
+- id: d655f626e5cf4bdebf2044927e97ad0d
+  change: fix-specs-view
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-29T16:33:13+00:00'
+  status: answered
+  conversation: a4c169e8-8132-473a-99be-467f84c84ab9
+  questions:
+  - question: 'fix-specs-view adds 3 requirements that are not in the main specs yet: ''The chat knows the selected spec''
+      (agent-console), ''The Specs view looks like the Changes view'' and ''Specs are listed by state'' (roadmap-page). Nothing
+      existing is changed or removed. Sync them before archiving?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Add the 3 requirements to the main specs, check them, then archive the change.
+    - label: Archive without syncing
+      description: Archive only; the main specs will not describe the new behaviour.
+    - label: Cancel
+      description: Leave the change where it is.
+  answers:
+    ? 'fix-specs-view adds 3 requirements that are not in the main specs yet: ''The chat knows the selected spec'' (agent-console),
+      ''The Specs view looks like the Changes view'' and ''Specs are listed by state'' (roadmap-page). Nothing existing is
+      changed or removed. Sync them before archiving?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-29T16:33:21+00:00'
+- id: 7256037d001b48289c0e411c9dc334b2
+  change: test-evidence-audit
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-29T17:23:05+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'test-evidence-audit: all 12 tasks are now ticked. Its specs are not in the main specs yet: it adds 2 requirements
+      (5 scenarios) each to app-settings, roadmap-api and roadmap-page. Note that verify.md has no ticked boxes, result or
+      sign-off; I leave those to you. How should I archive?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Add the 6 requirements, with their IDs and TEST lines, to the main specs, then archive. verify.md is archived
+        as it is.
+    - label: Archive without syncing
+      description: Move the change to the archive and leave the main specs without these requirements.
+    - label: Cancel
+      description: Keep the change open, for example to fill in verify.md first.
+  answers:
+    ? 'test-evidence-audit: all 12 tasks are now ticked. Its specs are not in the main specs yet: it adds 2 requirements (5
+      scenarios) each to app-settings, roadmap-api and roadmap-page. Note that verify.md has no ticked boxes, result or sign-off;
+      I leave those to you. How should I archive?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-29T17:23:12+00:00'
+- id: ea12ea04f8b544b6905189c21ac91347
+  change: test-evidence-audit
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-29T17:28:34+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'Commit and push: the private graph-store has, besides fix-specs-view and test-evidence-audit, unfinished work
+      of other changes in ui/ (add-mobile-access, custom-schema, port-console-to-vue, the spec-driven-verify schema, config
+      and decisions). Should those go in too?'
+    multiSelect: false
+    options:
+    - label: All of ui/ (Recommended)
+      description: One commit with everything under ui/. The archived changes use the spec-driven-verify schema, which is
+        not committed yet, so this keeps the pushed store usable.
+    - label: Only finished work
+      description: The two archived changes, their specs, the pilot evidence.md, the schema and config. The three open changes
+        stay uncommitted.
+  answers:
+    ? 'Commit and push: the private graph-store has, besides fix-specs-view and test-evidence-audit, unfinished work of other
+      changes in ui/ (add-mobile-access, custom-schema, port-console-to-vue, the spec-driven-verify schema, config and decisions).
+      Should those go in too?'
+    : All of ui/ (Recommended)
+  by: local
+  at: '2026-12-29T17:28:43+00:00'
