@@ -10,6 +10,7 @@
     openspec-store locations         list each store and where its code is
     openspec-store publish           move a store to another checkout (the public one), after checking it
     openspec-store roadmap           write a repo's roadmap (openspec/roadmap.graph.yaml)
+    openspec-store evidence          report which tests cover which spec scenarios
     openspec-store ui                open the search page over the store (needs `pip install openspec-store[ui]`)
 
 `graph-store` is the deprecated name of this command: same CLI, plus a notice on stderr.
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import click
 
-from . import __version__, checkout as co, locations, publish as pub, registry as store_registry, register as reg, repo as repos
+from . import __version__, checkout as co, evidence as ev, locations, publish as pub, registry as store_registry, register as reg, repo as repos
 
 SKILL = "openspec-store"
 STORE_ID = "openspec-store"
@@ -575,6 +576,40 @@ def roadmap(value: str, print_path: bool, name: str | None) -> None:
     click.echo(f"wrote {target}")
     if copy:
         click.echo(f"snapshot {copy}")
+
+
+def evidence_folders(value: str) -> tuple[Path, Path, str]:
+    """(the OpenSpec root, the code folder, the repo's name) for `--repo`. A path is the code folder itself, so a worktree
+    is checked as it is; a store id goes to the recorded code folder."""
+    stores = registered_stores()
+    root = repos.resolve_root(value, stores)
+    name = next((i for i, folder in stores.items() if folder.resolve() == root), root.name)
+    if value not in stores:
+        return root, Path(value).expanduser().resolve(), name
+    recorded = locations.load(root.parent).get(name)
+    code = Path(recorded) if recorded else root if name == STORE_ID or (root / "tests").is_dir() else None
+    if code is None or not code.is_dir():
+        raise click.ClickException(f"no code folder is known for {value!r}; give its path, or run `openspec-store register <folder>`")
+    return root, code.resolve(), name
+
+
+@main.command(short_help="Report which tests cover which spec scenarios.")
+@click.option("--repo", "value", required=True, help="A registered store id, or the path of the code repo (or a worktree of it).")
+@click.option("--change", default=None, help="Report one change, open or archived, and save evidence.md in its folder.")
+@click.option("--all", "everything", is_flag=True, help="Report every identified scenario of the main specs; writes nothing.")
+def evidence(value: str, change: str | None, everything: bool) -> None:
+    """Compare the `TEST` lines of spec scenarios with the `Covers:` lines of the tests. No test is run, and gaps do not
+    make the command fail."""
+    if bool(change) == everything:
+        raise click.UsageError("give either --change NAME or --all")
+    root, code, name = evidence_folders(value)
+    try:
+        text, target = ev.report(root, code, name, change)
+    except (OSError, UnicodeDecodeError) as e:
+        raise click.ClickException(str(e)) from None
+    click.echo(text, nl=False)
+    if target:
+        click.echo(f"wrote {target}")
 
 
 UI_MODULES = ("streamlit", "workgraph")

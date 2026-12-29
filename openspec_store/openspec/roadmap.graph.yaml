@@ -5,43 +5,59 @@ primitives:
   - id: doc:add-checkout-setup/design
     meta:
       kind: design
-      path: changes/add-checkout-setup/design.md
+      path: changes/archive/2026-12-29-add-checkout-setup/design.md
   - id: doc:add-checkout-setup/explore
     meta:
       kind: explore
-      path: changes/add-checkout-setup/explore.md
+      path: changes/archive/2026-12-29-add-checkout-setup/explore.md
   - id: doc:add-checkout-setup/proposal
     meta:
       kind: proposal
-      path: changes/add-checkout-setup/proposal.md
+      path: changes/archive/2026-12-29-add-checkout-setup/proposal.md
   - id: doc:add-checkout-setup/specs/checkout-setup
     meta:
       kind: delta
-      path: changes/add-checkout-setup/specs/checkout-setup/spec.md
+      path: changes/archive/2026-12-29-add-checkout-setup/specs/checkout-setup/spec.md
   - id: doc:add-checkout-setup/specs/repo-locations
     meta:
       kind: delta
-      path: changes/add-checkout-setup/specs/repo-locations/spec.md
+      path: changes/archive/2026-12-29-add-checkout-setup/specs/repo-locations/spec.md
   - id: doc:add-checkout-setup/tasks
     meta:
       kind: tasks
-      path: changes/add-checkout-setup/tasks.md
+      path: changes/archive/2026-12-29-add-checkout-setup/tasks.md
+  - id: doc:add-evidence-report/design
+    meta:
+      kind: design
+      path: changes/archive/2026-12-29-add-evidence-report/design.md
+  - id: doc:add-evidence-report/proposal
+    meta:
+      kind: proposal
+      path: changes/archive/2026-12-29-add-evidence-report/proposal.md
+  - id: doc:add-evidence-report/specs/test-evidence
+    meta:
+      kind: delta
+      path: changes/archive/2026-12-29-add-evidence-report/specs/test-evidence/spec.md
+  - id: doc:add-evidence-report/tasks
+    meta:
+      kind: tasks
+      path: changes/archive/2026-12-29-add-evidence-report/tasks.md
   - id: doc:add-graph-store-shim/design
     meta:
       kind: design
-      path: changes/add-graph-store-shim/design.md
+      path: changes/archive/2026-12-29-add-graph-store-shim/design.md
   - id: doc:add-graph-store-shim/proposal
     meta:
       kind: proposal
-      path: changes/add-graph-store-shim/proposal.md
+      path: changes/archive/2026-12-29-add-graph-store-shim/proposal.md
   - id: doc:add-graph-store-shim/specs/graph-store-alias
     meta:
       kind: delta
-      path: changes/add-graph-store-shim/specs/graph-store-alias/spec.md
+      path: changes/archive/2026-12-29-add-graph-store-shim/specs/graph-store-alias/spec.md
   - id: doc:add-graph-store-shim/tasks
     meta:
       kind: tasks
-      path: changes/add-graph-store-shim/tasks.md
+      path: changes/archive/2026-12-29-add-graph-store-shim/tasks.md
   - id: doc:add-publish-command/design
     meta:
       kind: design
@@ -150,11 +166,27 @@ concepts:
       - doc:add-checkout-setup/specs/repo-locations
     meta:
       kind: change
-      state: complete
-      path: changes/add-checkout-setup
+      state: archived
+      path: changes/archive/2026-12-29-add-checkout-setup
+      archived_on: '2026-12-29'
       tasks:
         done: 7
         total: 7
+  - id: change:add-evidence-report
+    label: add-evidence-report
+    deps:
+      - doc:add-evidence-report/proposal
+      - doc:add-evidence-report/design
+      - doc:add-evidence-report/tasks
+      - doc:add-evidence-report/specs/test-evidence
+    meta:
+      kind: change
+      state: archived
+      path: changes/archive/2026-12-29-add-evidence-report
+      archived_on: '2026-12-29'
+      tasks:
+        done: 6
+        total: 6
   - id: change:add-graph-store-shim
     label: add-graph-store-shim
     deps:
@@ -164,8 +196,9 @@ concepts:
       - doc:add-graph-store-shim/specs/graph-store-alias
     meta:
       kind: change
-      state: complete
-      path: changes/add-graph-store-shim
+      state: archived
+      path: changes/archive/2026-12-29-add-graph-store-shim
+      archived_on: '2026-12-29'
       tasks:
         done: 5
         total: 5
@@ -265,18 +298,18 @@ concepts:
       - change:add-checkout-setup
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - add-checkout-setup
+      state: published
+      path: specs/checkout-setup/spec.md
+      modified_by: []
   - id: spec:graph-store-alias
     label: graph-store-alias
     deps:
       - change:add-graph-store-shim
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - add-graph-store-shim
+      state: published
+      path: specs/graph-store-alias/spec.md
+      modified_by: []
   - id: spec:openspec-store/search-ui
     label: openspec-store/search-ui
     deps:
@@ -295,8 +328,7 @@ concepts:
       kind: spec
       state: published
       path: specs/repo-locations/spec.md
-      modified_by:
-        - add-checkout-setup
+      modified_by: []
   - id: spec:repo-roadmap
     label: repo-roadmap
     deps:
@@ -324,4 +356,13 @@ concepts:
       kind: spec
       state: published
       path: specs/store-publish/spec.md
+      modified_by: []
+  - id: spec:test-evidence
+    label: test-evidence
+    deps:
+      - change:add-evidence-report
+    meta:
+      kind: spec
+      state: published
+      path: specs/test-evidence/spec.md
       modified_by: []

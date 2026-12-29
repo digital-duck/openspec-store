@@ -101,3 +101,49 @@ decisions:
       description: Move the change to the archive and leave main specs unchanged.
     - label: Cancel
       description: Do not archive.
+- id: fd7c9af027514341acd77e3be4914f61
+  change: add-checkout-setup
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-29T17:15:08+00:00'
+  status: answered
+  conversation: d048df4c-76c6-4d52-a6f6-9d53549c68e7
+  questions:
+  - question: 'Archiving add-checkout-setup: sync its specs first? This creates the checkout-setup main spec (6 requirements)
+      and updates one requirement in repo-locations (2 new scenarios).'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Update the main specs, verify them, then archive.
+    - label: Archive without syncing
+      description: Move the change to the archive and leave the main specs as they are.
+    - label: Cancel
+      description: Do nothing.
+  answers:
+    ? 'Archiving add-checkout-setup: sync its specs first? This creates the checkout-setup main spec (6 requirements) and
+      updates one requirement in repo-locations (2 new scenarios).'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-29T17:15:30+00:00'
+- id: 8b492b5195184460b6db7d1d5fb9aea4
+  change: add-evidence-report
+  stage: archive
+  asked_by: agent
+  asked_at: '2026-12-29T17:18:56+00:00'
+  status: answered
+  conversation: a8faa44d-a418-4727-a5f0-b8a800511289
+  questions:
+  - question: Where should I push the openspec-store commit (the 0.3.0 `evidence` command plus the three archived changes;
+      297 tests pass)? The repo's history commits straight to main, which matches origin/main now.
+    multiSelect: false
+    options:
+    - label: Push to main (Recommended)
+      description: One commit on main, pushed to origin/main, as in the recent history.
+    - label: New branch
+      description: Commit on a new branch and push it, leaving origin/main unchanged so you can open a PR.
+  answers:
+    ? Where should I push the openspec-store commit (the 0.3.0 `evidence` command plus the three archived changes; 297 tests
+      pass)? The repo's history commits straight to main, which matches origin/main now.
+    : Push to main (Recommended)
+  by: local
+  at: '2026-12-29T17:19:04+00:00'

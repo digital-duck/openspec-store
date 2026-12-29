@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openspec-store"
-version = "0.2.0"
+version = "0.3.0"
 description = "Keep OpenSpec specs and changes outside your code repos: one store per repo, with register, publish (private to public), roadmap and search commands, and a Claude Code skill"
 readme = "README.md"
 license = { file = "LICENSE" }

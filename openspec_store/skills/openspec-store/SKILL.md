@@ -103,3 +103,9 @@ To restore by hand: move the folder back to `<checkout>/<repo>/`, delete its `re
 
 To move a store to the public checkout instead, use `openspec-store publish <repo> --check`, then `--dry-run`, then run it. It only
 publishes the store of a public repo, audits the files, and keeps the code repo's `store:` line (see the README, "Publishing a store").
+
+## 8. Test evidence
+
+When asked for test evidence: end each new scenario's heading with an ID `[<capability>.<number>]` (next above the highest used, open changes included; never reused), add ``- **TEST** `tests/test_x.py: test_name` `` under it (or `- **TEST** manual: verify.md check <n>`), and name the ID in a `Covers:` line of that test's docstring. Cite a test only if it checks the scenario's THEN step; otherwise leave the gap and say so.
+
+`openspec-store evidence --repo <repo> --change <change>` saves `evidence.md` in the change's folder, open or archived; `--all` checks the main specs. It runs no test and gaps do not fail it: tell the user which gaps remain.

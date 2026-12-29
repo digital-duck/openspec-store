@@ -44,6 +44,7 @@ openspec-store status                                    # reports anything old 
 | `openspec-store locations [--json]` | Each registered store with its code folder |
 | `openspec-store registry [--check]` | Regenerate the README table from `store.registry.yaml` |
 | `openspec-store roadmap --repo ID [--snapshot NAME]` | Write `openspec/roadmap.graph.yaml` from milestones, specs and changes |
+| `openspec-store evidence --repo ID (--change NAME \| --all)` | Report which tests cover which spec scenarios; for a change, saved as its `evidence.md`. See [Test evidence](#test-evidence) |
 | `openspec-store ui` | Read-only search page over every store (`pip install './openspec_store[ui]'`) |
 | `openspec-store install-skill`, `status` | Install the skill; check the setup |
 
@@ -59,6 +60,24 @@ openspec-store roadmap --repo ui --print-path               # where the roadmap 
 ```
 
 Then use OpenSpec in the repo as usual (`openspec list`, `/openspec-propose`, ...). The Console picks the repos up from `openspec-store locations`.
+
+## Test evidence
+
+To record which test covers which scenario, give the scenario an ID, cite the test under it, and name the ID in the test:
+
+```markdown
+#### Scenario: No citation [test-evidence.5]
+- **WHEN** a scenario with an ID has no `TEST` line
+- **THEN** the report lists it as a gap
+- **TEST** `tests/test_evidence.py: test_a_scenario_nothing_cites_is_a_gap`
+```
+
+```python
+def test_a_scenario_nothing_cites_is_a_gap(world):
+    """Covers: test-evidence.5"""
+```
+
+An ID is `<capability>.<number>`, the next number above the highest used in that capability, and is never reused. A method is cited as `tests/test_x.py: Class::test_name`, a check a person makes as `manual: verify.md check 3`. Then `openspec-store evidence --repo ID --change NAME` compares both sides, for an open or an archived change, and saves `evidence.md` in the change's folder; `--all` checks the main specs. `--repo` also takes a path, to check a worktree. No test is run, gaps do not fail the command, and a citation does not prove that the test checks its scenario.
 
 ## Develop
 
