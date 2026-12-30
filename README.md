@@ -30,7 +30,6 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 | [zinet](https://github.com/digital-duck/zinet) | `zinet` | integrated / improved | the `graph.yaml` format shared by the others |
 | [cve-coder](https://github.com/digital-duck/cve-coder) | `cve-coder` | integrated |  |
 | [openspec-console](https://github.com/digital-duck/openspec-console) | `ui` | integrated | audit and approval console over OpenSpec for Claude Code (the GitHub repo is `openspec-console`, the local folder is `openspec-ui`; the store id is `ui`) |
-| [work-graph](https://github.com/digital-duck/work-graph) | `work-graph` | integrated / improved | its OpenSpec reader understands this layout |
 <!-- registry:end -->
 
 The store id is the name in the code repo's `store:` line. It is the folder name, except for the tooling (folder `openspec_store`, id `openspec-store`).
