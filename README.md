@@ -30,7 +30,6 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 | [notes](https://github.com//digital-duck/notes) | `notes` | integrated |  |
 | [zinet](https://github.com/digital-duck/zinet) | `zinet` | integrated / improved | the `graph.yaml` format shared by the others |
 | [graflang](https://github.com/digital-duck/graflang) | `graflang` | integrated / improved |  |
-| [app-graph](https://github.com/digital-duck/app-graph) | `app-graph` | integrated / improved | migrated from repo-local OpenSpec |
 | [cve-coder](https://github.com/digital-duck/cve-coder) | `cve-coder` | integrated |  |
 | [spl-py](https://github.com/digital-duck/SPL.py) | `spl-py` | integrated | SPL language and the `spl3` CLI (the code repo's directory is `SPL.py`; the store id `spl-py` avoids the dot in names) |
 | [openspec-console](https://github.com/digital-duck/openspec-console) | `ui` | integrated | audit and approval console over OpenSpec for Claude Code (the GitHub repo is `openspec-console`, the local folder is `openspec-ui`; the store id is `ui`) |

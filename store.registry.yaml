@@ -27,12 +27,6 @@ stores:
   name: graflang
   url: https://github.com/digital-duck/graflang
   status: integrated / improved
-- id: app-graph
-  folder: app-graph
-  name: app-graph
-  url: https://github.com/digital-duck/app-graph
-  status: integrated / improved
-  notes: migrated from repo-local OpenSpec
 - id: cve-coder
   folder: cve-coder
   name: cve-coder
