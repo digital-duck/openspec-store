@@ -207,6 +207,19 @@ def check(plan: Plan, force: bool = False, lookups: Lookups | None = None) -> Re
     return Report(plan, problems, vis, findings, forced=force, target=target)
 
 
+LOCAL_ONLY = "ignored by git: stays on this machine only"
+
+
+def _ignored(checkout: Path, path: str) -> bool:
+    """Whether git would refuse to add `path`. A tracked path is never reported as ignored."""
+    return _git(checkout, "check-ignore", "-q", "--", path).returncode == 0
+
+
+def _archive_ignored(plan: Plan) -> bool:
+    # Asked about a file inside, so that an `ARCHIVE/` rule matches before the folder exists.
+    return _ignored(plan.source, f"{ARCHIVE}/{plan.archive_dir.name}/{ENTRY_FILE}")
+
+
 def steps(plan: Plan, has_location: bool = False, commit: bool = True, forced: bool = False) -> list[str]:
     """What a move does, in order; used by --dry-run."""
     body = " The message says the gates were forced." if forced else ""
@@ -214,7 +227,8 @@ def steps(plan: Plan, has_location: bool = False, commit: bool = True, forced: b
     if has_location:
         out.append(f"location  move the {plan.store_id!r} entry of {locations.FILE} from {plan.source.name} to {plan.target.name}")
     out += [f"register  openspec store unregister {plan.store_id}, then register {plan.dst_dir} --id {plan.store_id}",
-            f"archive   {plan.src_dir} -> {plan.archive_dir} (with {ENTRY_FILE}: moved_to, moved_on)",
+            f"archive   {plan.src_dir} -> {plan.archive_dir} (with {ENTRY_FILE}: moved_to, moved_on)"
+            + (f"; {LOCAL_ONLY}" if _archive_ignored(plan) else ""),
             f"registry  remove {plan.store_id!r} from {plan.source.name}'s {registry.FILE}; add it to {plan.target.name}'s",
             "readme    regenerate the table in both checkouts"]
     if commit:
@@ -274,8 +288,13 @@ def _git_ok(cwd: Path, *args: str) -> str:
 
 
 def _commit_paths(checkout: Path, names: list[str]) -> list[str]:
-    """The paths a commit may name: those that exist, or that git still tracks (a moved folder is gone from disk)."""
-    return [n for n in names if (checkout / n).exists() or _git(checkout, "ls-files", "--", n).stdout.strip()]
+    """The paths a commit may name: those that exist, or that git still tracks (a moved folder is gone from disk).
+
+    An ignored archive folder is left out, since `git add` fails on it. Any other ignored path still fails the move:
+    leaving the moved store or the registry out of the commit without a word would lose it from git.
+    """
+    return [n for n in names if _git(checkout, "ls-files", "--", n).stdout.strip()
+            or ((checkout / n).exists() and not (n.startswith(f"{ARCHIVE}/") and _ignored(checkout, n)))]
 
 
 def apply(plan: Plan, *, commit: bool = True, forced_note: str = "") -> list[str]:
@@ -384,6 +403,8 @@ def apply(plan: Plan, *, commit: bool = True, forced_note: str = "") -> list[str
              lambda: uncommit(plan.target, t_names))
         step("commit in the source" if commit else "stage in the source", lambda: commit_in(plan.source, s_names, plan.source_subject),
              lambda: uncommit(plan.source, s_names))
+        if _archive_ignored(plan):
+            warnings.append(f"note: {plan.archive_dir} is {LOCAL_ONLY}")
     except Exception as e:                                        # any step: undo what was done, newest first
         left: list[str] = []
         for label, reverse in reversed(undo):

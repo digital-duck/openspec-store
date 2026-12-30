@@ -628,6 +628,25 @@ def test_one_commit_each_with_the_spec_subjects_and_only_the_touched_paths(world
     assert git(private, "status", "--porcelain", "--", "zinet", "ARCHIVE", "store.registry.yaml", "README.md") == ""
 
 
+def test_an_ignored_archive_stays_local_and_the_move_is_committed(world, machine, monkeypatch):
+    private, public, _ = world
+    (private / ".gitignore").write_text("ARCHIVE/\n")
+    commit_all(private, "ignore the archive")
+    said = "ignored by git: stays on this machine only"
+    assert any(said in line for line in move.steps(plan_for(world)))              # before ARCHIVE exists
+    plan = plan_for(world)
+    done = move.apply(plan)
+    assert (plan.archive_dir / "openspec" / "specs" / "cap" / "spec.md").is_file()
+    assert git(private, "ls-files", "--", "ARCHIVE", "zinet") == ""              # the archive is left out, the removal is committed
+    assert git(private, "status", "--porcelain") == "" and git(public, "status", "--porcelain") == ""
+    assert git(public, "ls-files", "--", "zinet") != ""
+    assert any(said in line for line in done)
+
+
+def test_a_tracked_archive_is_not_called_local(world):
+    assert not any("ignored by git" in line for line in move.steps(plan_for(world)))
+
+
 def test_no_commit_leaves_the_changes_staged(world, machine):
     private, public, _ = world
     heads = (head(private), head(public))
