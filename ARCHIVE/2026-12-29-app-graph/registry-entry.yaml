@@ -1,8 +1,0 @@
-id: app-graph
-folder: app-graph
-name: app-graph
-url: https://github.com/digital-duck/app-graph
-status: integrated / improved
-notes: migrated from repo-local OpenSpec
-moved_to: graph-store
-moved_on: '2026-12-29'

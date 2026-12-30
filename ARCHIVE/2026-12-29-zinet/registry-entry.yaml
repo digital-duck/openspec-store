@@ -1,8 +1,0 @@
-id: zinet
-folder: zinet
-name: zinet
-url: https://github.com/digital-duck/zinet
-status: integrated / improved
-notes: the `graph.yaml` format shared by the others
-moved_to: graph-store
-moved_on: '2026-12-29'
