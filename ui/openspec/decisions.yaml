@@ -750,3 +750,83 @@ decisions:
     : All of ui/ (Recommended)
   by: local
   at: '2026-12-29T17:28:43+00:00'
+- id: 92da910b28bd4497a5fa7b25ff43579f
+  change: add-mobile-access
+  stage: build
+  document: tasks
+  asked_by: user
+  status: approved
+  fingerprint: sha256:160e08233518f7a15e104b370a316f06818b089fd53dcc8632ea44053b9fe23b
+  by: Gong, Wen
+  at: '2026-12-29T21:42:08+00:00'
+- id: 21cd582c9b664ac186c32f10cf32eea2
+  change: add-mobile-access
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-29T21:45:16+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'add-mobile-access: all 10 checks are ticked. Task 4.1 asks that "From a phone" in console-design.md match what
+      you did, but it omits turning on HTTPS in the Tailscale admin console and the sudo on `tailscale serve`, which the verify
+      steps used. Fix it before archiving?'
+    multiSelect: false
+    options:
+    - label: Fix docs (Recommended)
+      description: I add the two details, then tick tasks 4.1 and 4.2. The doc edit stays uncommitted.
+    - label: Tick as it is
+      description: Tick tasks 4.1 and 4.2 and leave the doc unchanged.
+  - question: 'add-mobile-access: its specs are not in the main specs yet (a new mobile-access capability with 3 requirements,
+      and one added sentence in each of 2 agent-console requirements). Sync them when archiving?'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Update the main specs, then archive.
+    - label: Archive without syncing
+      description: Move the change and leave the main specs as they are.
+  answers:
+    ? 'add-mobile-access: all 10 checks are ticked. Task 4.1 asks that "From a phone" in console-design.md match what you
+      did, but it omits turning on HTTPS in the Tailscale admin console and the sudo on `tailscale serve`, which the verify
+      steps used. Fix it before archiving?'
+    : Fix docs (Recommended)
+    ? 'add-mobile-access: its specs are not in the main specs yet (a new mobile-access capability with 3 requirements, and
+      one added sentence in each of 2 agent-console requirements). Sync them when archiving?'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-29T21:45:59+00:00'
+- id: 275d108d4b3d40b0a6ae30caa4c91d36
+  change: add-move-repo-section
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-29T22:09:25+00:00'
+  status: answered
+  conversation: b45d78a8-b235-4f62-b2b7-757924994d66
+  questions:
+  - question: 'add-move-repo-section: task 4.1 raises the openspec-store floor once a release with `move` exists. It doesn''t
+      yet: PyPI''s latest is 0.3.0, which has only `publish`. `move` is only in your local openspec-store code. What should
+      I do?'
+    multiSelect: false
+    options:
+    - label: Archive, 4.1 open (Recommended)
+      description: Leave 4.1 unticked and archive. The floor stays at >=0.3.0, so someone installing from PyPI gets an error
+        that there is no `move` command until you release it.
+    - label: Prepare 0.4.0 first
+      description: I bump openspec-store to 0.4.0 and set the floor to >=0.4.0. You publish to PyPI yourself; until then a
+        fresh install of openspec-console fails. Then I tick 4.1 and archive.
+    - label: Wait
+      description: Release openspec-store first, then ask me again. Nothing changes now.
+  answers:
+    ? 'add-move-repo-section: task 4.1 raises the openspec-store floor once a release with `move` exists. It doesn''t yet:
+      PyPI''s latest is 0.3.0, which has only `publish`. `move` is only in your local openspec-store code. What should I do?'
+    : Prepare 0.4.0 first
+  by: local
+  at: '2026-12-29T22:10:08+00:00'
+- id: cf835195215d4b83adb5acd0c97e79ef
+  change: custom-schema
+  stage: build
+  document: verify
+  asked_by: user
+  status: approved
+  fingerprint: sha256:2162a34826572ac4f3597528023b12f4d63bd0316a69d2dca875510fc92e12ff
+  by: Gong, Wen
+  at: '2026-12-29T22:21:59+00:00'

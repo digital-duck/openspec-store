@@ -38,6 +38,8 @@ On 2026-12-28 a second pair was also running (pages on 8502, engine on 8002). Th
    curl -fsSL https://tailscale.com/install.sh | sh
    ```
 
+   If `sudo tailscale up` then says `command not found`, the script stopped before installing, typically because `apt-get update` failed on another, broken package source. Its Tailscale source is already added, so run `sudo apt-get install tailscale` and continue.
+
 2. Sign in:
 
    ```bash
@@ -97,25 +99,25 @@ Then, on either phone:
 ## Checks
 
 1. Do setup A to E, then turn Wi-Fi off on the phone and reload.
-   - [ ] the address opens on the phone and shows the Board, on Wi-Fi and on mobile data
+   - [x] the address opens on the phone and shows the Board, on Wi-Fi and on mobile data
 2. On the phone, open a change from the Board.
-   - [ ] the document is on the first screen, under a dropdown of the changes
+   - [x] the document is on the first screen, under a dropdown of the changes
 3. Pick another change in the dropdown; read its proposal and a delta spec.
-   - [ ] text is readable, and only wide tables and code scroll sideways
+   - [x] text is readable, and only wide tables and code scroll sideways
 4. With Accept All off, ask the agent to run `git log --oneline -3`, then close the chat with « and wait.
-   - [ ] the main area says that the agent waits, within a few seconds
+   - [x] the main area says that the agent waits, within a few seconds
 5. Open the chat with » and choose Allow once.
-   - [ ] the whole command is readable, the buttons are easy to hit, and the turn goes on
+   - [x] the whole command is readable, the buttons are easy to hit, and the turn goes on
 6. Ask the agent to put a question to you with two options, and answer it.
-   - [ ] the question and Send answer work with the on-screen keyboard
+   - [x] the question and Send answer work with the on-screen keyboard
 7. Choose Approve on a document you want to approve.
-   - [ ] the page says Approved on, with your name
+   - [x] the page says Approved on, with your name
 8. Cause another request, lock the phone for a minute, unlock and reload.
-   - [ ] the same repo and change are shown, with the request still waiting
+   - [x] the same repo and change are shown, with the request still waiting
 9. Look at the Specs and Decisions views.
-   - [ ] each has a dropdown and shows the picked entry below it
+   - [x] each has a dropdown and shows the picked entry below it
 10. Read "From a phone" in `docs/DEV/console-design.md`.
-    - [ ] its steps match what you did
+    - [x] its steps match what you did
 
 ## If something fails
 

@@ -7,7 +7,7 @@ Lets the developer drive the OpenSpec workflow with a coding agent from one page
 ## Requirements
 
 ### Requirement: Chat beside the work
-The Console SHALL offer a chat with the agent in the sidebar for the selected repo, keeping the list and document panes visible.
+The Console SHALL offer a chat with the agent in the sidebar for the selected repo, keeping the list and document panes visible. On a screen 640 px wide or less the sidebar is a drawer that the user opens and closes over the page.
 
 #### Scenario: Send a message
 - **WHEN** the user sends a message
@@ -85,7 +85,7 @@ An open Console SHALL show, within a few seconds and without being clicked, what
 - **THEN** what the user is reading or typing is left alone
 
 ### Requirement: Several changes can be applied in one go
-The Console SHALL offer a checkbox beside each in-progress change and each ready-to-archive change in the Changes list, and when two or more are ticked, Apply SHALL apply the ticked in-progress ones one after another, each as its own turn with that change selected and in a new agent conversation. They SHALL run in the order the list shows them, except that a ticked change SHALL run after every ticked change it states it must start after. With none or one ticked, Apply SHALL act on the selected change as before. Planned and archived changes SHALL NOT offer a checkbox.
+The Console SHALL offer a checkbox beside each in-progress change and each ready-to-archive change in the Changes list, and when two or more are ticked, Apply SHALL apply the ticked in-progress ones one after another, each as its own turn with that change selected and in a new agent conversation. They SHALL run in the order the list shows them, except that a ticked change SHALL run after every ticked change it states it must start after. With none or one ticked, Apply SHALL act on the selected change as before. Planned and archived changes SHALL NOT offer a checkbox. On a screen 640 px wide or less, where a picker replaces the list, no checkbox is offered.
 
 #### Scenario: Ticked changes run in order
 - **WHEN** the user ticks three in-progress changes that state no prerequisites and clicks Apply

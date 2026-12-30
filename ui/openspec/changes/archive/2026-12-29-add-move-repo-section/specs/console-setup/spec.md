@@ -46,10 +46,6 @@ The page SHALL offer a toggle for `--force`, off by default. A forced move SHALL
 - **WHEN** a client asks to move with a different force value than the latest preview
 - **THEN** it is refused and nothing changes
 
-#### Scenario: Force changed after the preview
-- **WHEN** a client asks to move with a different force value than the latest preview
-- **THEN** it is refused and nothing changes
-
 #### Scenario: Private target
 - **WHEN** the target is private and the toggle is on
 - **THEN** the move runs as an unforced one, because no check applied

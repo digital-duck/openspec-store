@@ -50,11 +50,31 @@ The page SHALL keep its repo controls in the sidebar with Milestones, Specs and 
 
 #### Scenario: Open a change
 - **WHEN** the user picks a change in the Changes view
-- **THEN** its proposal, design and tasks are shown in tabs, plus tabs for any exploration notes or delta specs it has
+- **THEN** its proposal, design and tasks are shown in tabs, plus a tab for exploration notes if it has them, and one specs tab for its delta specs, picked from a list of all of them
 
 #### Scenario: Open a spec
 - **WHEN** the user picks a spec in the Specs view
 - **THEN** its text, state and related changes are shown
+
+#### Scenario: Tab order
+- **WHEN** a change has every document
+- **THEN** the tabs are explore, proposal, specs, design, tasks, verify, review and security, in that order
+
+#### Scenario: A change with a verify document
+- **WHEN** the user picks a change that has a `verify.md`
+- **THEN** a verify tab is shown after the tasks tab
+
+#### Scenario: A change with a review
+- **WHEN** the user picks a change that has a `review.md`
+- **THEN** a review tab is shown after the tasks and verify tabs
+
+#### Scenario: A change with neither
+- **WHEN** the user picks a change that has neither
+- **THEN** there is no verify or review tab
+
+#### Scenario: A change with a security assessment
+- **WHEN** the user picks a change that has a `security.md`
+- **THEN** a security tab is shown last
 
 ### Requirement: Snapshots can be taken from the page
 The page SHALL offer a snapshot name box and a Snapshot button for the selected repo.

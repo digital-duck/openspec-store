@@ -225,31 +225,51 @@ primitives:
   - id: doc:add-mobile-access/design
     meta:
       kind: design
-      path: changes/add-mobile-access/design.md
+      path: changes/archive/2026-12-29-add-mobile-access/design.md
   - id: doc:add-mobile-access/proposal
     meta:
       kind: proposal
-      path: changes/add-mobile-access/proposal.md
+      path: changes/archive/2026-12-29-add-mobile-access/proposal.md
   - id: doc:add-mobile-access/security
     meta:
       kind: security
-      path: changes/add-mobile-access/security.md
+      path: changes/archive/2026-12-29-add-mobile-access/security.md
   - id: doc:add-mobile-access/specs/agent-console
     meta:
       kind: delta
-      path: changes/add-mobile-access/specs/agent-console/spec.md
+      path: changes/archive/2026-12-29-add-mobile-access/specs/agent-console/spec.md
   - id: doc:add-mobile-access/specs/mobile-access
     meta:
       kind: delta
-      path: changes/add-mobile-access/specs/mobile-access/spec.md
+      path: changes/archive/2026-12-29-add-mobile-access/specs/mobile-access/spec.md
   - id: doc:add-mobile-access/tasks
     meta:
       kind: tasks
-      path: changes/add-mobile-access/tasks.md
+      path: changes/archive/2026-12-29-add-mobile-access/tasks.md
   - id: doc:add-mobile-access/verify
     meta:
       kind: verify
-      path: changes/add-mobile-access/verify.md
+      path: changes/archive/2026-12-29-add-mobile-access/verify.md
+  - id: doc:add-move-repo-section/design
+    meta:
+      kind: design
+      path: changes/archive/2026-12-29-add-move-repo-section/design.md
+  - id: doc:add-move-repo-section/proposal
+    meta:
+      kind: proposal
+      path: changes/archive/2026-12-29-add-move-repo-section/proposal.md
+  - id: doc:add-move-repo-section/security
+    meta:
+      kind: security
+      path: changes/archive/2026-12-29-add-move-repo-section/security.md
+  - id: doc:add-move-repo-section/specs/console-setup
+    meta:
+      kind: delta
+      path: changes/archive/2026-12-29-add-move-repo-section/specs/console-setup/spec.md
+  - id: doc:add-move-repo-section/tasks
+    meta:
+      kind: tasks
+      path: changes/archive/2026-12-29-add-move-repo-section/tasks.md
   - id: doc:add-pi-agent/design
     meta:
       kind: design
@@ -373,43 +393,43 @@ primitives:
   - id: doc:custom-schema/design
     meta:
       kind: design
-      path: changes/custom-schema/design.md
+      path: changes/archive/2026-12-29-custom-schema/design.md
   - id: doc:custom-schema/explore
     meta:
       kind: explore
-      path: changes/custom-schema/explore.md
+      path: changes/archive/2026-12-29-custom-schema/explore.md
   - id: doc:custom-schema/proposal
     meta:
       kind: proposal
-      path: changes/custom-schema/proposal.md
+      path: changes/archive/2026-12-29-custom-schema/proposal.md
   - id: doc:custom-schema/specs/audit-trail
     meta:
       kind: delta
-      path: changes/custom-schema/specs/audit-trail/spec.md
+      path: changes/archive/2026-12-29-custom-schema/specs/audit-trail/spec.md
   - id: doc:custom-schema/specs/change-review
     meta:
       kind: delta
-      path: changes/custom-schema/specs/change-review/spec.md
+      path: changes/archive/2026-12-29-custom-schema/specs/change-review/spec.md
   - id: doc:custom-schema/specs/roadmap-page
     meta:
       kind: delta
-      path: changes/custom-schema/specs/roadmap-page/spec.md
+      path: changes/archive/2026-12-29-custom-schema/specs/roadmap-page/spec.md
   - id: doc:custom-schema/specs/security-assessment
     meta:
       kind: delta
-      path: changes/custom-schema/specs/security-assessment/spec.md
+      path: changes/archive/2026-12-29-custom-schema/specs/security-assessment/spec.md
   - id: doc:custom-schema/specs/verification-handoff
     meta:
       kind: delta
-      path: changes/custom-schema/specs/verification-handoff/spec.md
+      path: changes/archive/2026-12-29-custom-schema/specs/verification-handoff/spec.md
   - id: doc:custom-schema/tasks
     meta:
       kind: tasks
-      path: changes/custom-schema/tasks.md
+      path: changes/archive/2026-12-29-custom-schema/tasks.md
   - id: doc:custom-schema/verify
     meta:
       kind: verify
-      path: changes/custom-schema/verify.md
+      path: changes/archive/2026-12-29-custom-schema/verify.md
   - id: doc:default-to-openspec-store/design
     meta:
       kind: design
@@ -861,11 +881,28 @@ concepts:
       - doc:add-mobile-access/specs/mobile-access
     meta:
       kind: change
-      state: active
-      path: changes/add-mobile-access
+      state: archived
+      path: changes/archive/2026-12-29-add-mobile-access
+      archived_on: '2026-12-29'
       tasks:
-        done: 5
+        done: 7
         total: 7
+  - id: change:add-move-repo-section
+    label: add-move-repo-section
+    deps:
+      - doc:add-move-repo-section/proposal
+      - doc:add-move-repo-section/security
+      - doc:add-move-repo-section/design
+      - doc:add-move-repo-section/tasks
+      - doc:add-move-repo-section/specs/console-setup
+    meta:
+      kind: change
+      state: archived
+      path: changes/archive/2026-12-29-add-move-repo-section
+      archived_on: '2026-12-29'
+      tasks:
+        done: 9
+        total: 9
   - id: change:add-pi-agent
     label: add-pi-agent
     deps:
@@ -976,10 +1013,11 @@ concepts:
       - doc:custom-schema/specs/verification-handoff
     meta:
       kind: change
-      state: active
-      path: changes/custom-schema
+      state: archived
+      path: changes/archive/2026-12-29-custom-schema
+      archived_on: '2026-12-29'
       tasks:
-        done: 17
+        done: 18
         total: 18
   - id: change:default-to-openspec-store
     label: default-to-openspec-store
@@ -1232,8 +1270,7 @@ concepts:
       kind: spec
       state: published
       path: specs/agent-console/spec.md
-      modified_by:
-        - add-mobile-access
+      modified_by: []
   - id: spec:agent-runner
     label: agent-runner
     deps:
@@ -1289,8 +1326,7 @@ concepts:
       kind: spec
       state: published
       path: specs/audit-trail/spec.md
-      modified_by:
-        - custom-schema
+      modified_by: []
   - id: spec:change-board
     label: change-board
     deps:
@@ -1306,9 +1342,9 @@ concepts:
       - change:custom-schema
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - custom-schema
+      state: published
+      path: specs/change-review/spec.md
+      modified_by: []
   - id: spec:change-worktrees
     label: change-worktrees
     deps:
@@ -1333,6 +1369,7 @@ concepts:
     label: console-setup
     deps:
       - change:add-console-setup
+      - change:add-move-repo-section
     meta:
       kind: spec
       state: published
@@ -1362,9 +1399,9 @@ concepts:
       - change:add-mobile-access
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - add-mobile-access
+      state: published
+      path: specs/mobile-access/spec.md
+      modified_by: []
   - id: spec:roadmap-api
     label: roadmap-api
     deps:
@@ -1395,23 +1432,22 @@ concepts:
       kind: spec
       state: published
       path: specs/roadmap-page/spec.md
-      modified_by:
-        - custom-schema
+      modified_by: []
   - id: spec:security-assessment
     label: security-assessment
     deps:
       - change:custom-schema
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - custom-schema
+      state: published
+      path: specs/security-assessment/spec.md
+      modified_by: []
   - id: spec:verification-handoff
     label: verification-handoff
     deps:
       - change:custom-schema
     meta:
       kind: spec
-      state: draft
-      modified_by:
-        - custom-schema
+      state: published
+      path: specs/verification-handoff/spec.md
+      modified_by: []

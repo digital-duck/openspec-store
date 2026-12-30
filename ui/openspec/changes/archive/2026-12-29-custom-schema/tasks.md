@@ -19,7 +19,7 @@
 
 - [x] 4.1 Run `pytest`; verify no new failures against the run before this change
 - [x] 4.2 Write `verify.md` for this change from the new template; verify it covers task 4.3
-- [ ] 4.3 (owner) Read this change's verify tab in the Console, follow it and sign off; verify the entry in `decisions.yaml`
+- [x] 4.3 (owner) Read this change's verify tab in the Console, follow it and sign off; verify the entry in `decisions.yaml`
 
 ## 5. Security assessment and review
 

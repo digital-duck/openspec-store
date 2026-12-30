@@ -16,8 +16,8 @@
 
 ## 4. Documentation and check on a phone
 
-- [ ] 4.1 Add "From a phone" to `docs/DEV/console-design.md` section 14 and a line to `README.md`: private-network publishing of the pages only, engine on loopback, screen lock, removing a lost phone, and that a repeat check follows a Streamlit upgrade; verify the steps match what task 4.2 did
-- [ ] 4.2 **(owner)** Open the Console from your phone over the private network: see the waiting notice, answer a permission request and a question, read a change's documents, approve one, lock the phone and reload; verify each works and note what does not
+- [x] 4.1 Add "From a phone" to `docs/DEV/console-design.md` section 14 and a line to `README.md`: private-network publishing of the pages only, engine on loopback, screen lock, removing a lost phone, and that a repeat check follows a Streamlit upgrade; verify the steps match what task 4.2 did
+- [x] 4.2 **(owner)** Open the Console from your phone over the private network: see the waiting notice, answer a permission request and a question, read a change's documents, approve one, lock the phone and reload; verify each works and note what does not
 
 ## Workflow follow-up
 

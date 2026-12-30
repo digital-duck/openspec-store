@@ -154,6 +154,22 @@ primitives:
     meta:
       kind: tasks
       path: changes/archive/2026-12-24-openspec-store__add-search-ui/tasks.md
+  - id: doc:rename-publish-to-move/design
+    meta:
+      kind: design
+      path: changes/rename-publish-to-move/design.md
+  - id: doc:rename-publish-to-move/proposal
+    meta:
+      kind: proposal
+      path: changes/rename-publish-to-move/proposal.md
+  - id: doc:rename-publish-to-move/specs/store-publish
+    meta:
+      kind: delta
+      path: changes/rename-publish-to-move/specs/store-publish/spec.md
+  - id: doc:rename-publish-to-move/tasks
+    meta:
+      kind: tasks
+      path: changes/rename-publish-to-move/tasks.md
 concepts:
   - id: change:add-checkout-setup
     label: add-checkout-setup
@@ -292,6 +308,20 @@ concepts:
       tasks:
         done: 15
         total: 15
+  - id: change:rename-publish-to-move
+    label: rename-publish-to-move
+    deps:
+      - doc:rename-publish-to-move/proposal
+      - doc:rename-publish-to-move/design
+      - doc:rename-publish-to-move/tasks
+      - doc:rename-publish-to-move/specs/store-publish
+    meta:
+      kind: change
+      state: active
+      path: changes/rename-publish-to-move
+      tasks:
+        done: 7
+        total: 8
   - id: spec:checkout-setup
     label: checkout-setup
     deps:
@@ -352,11 +382,13 @@ concepts:
     label: store-publish
     deps:
       - change:add-publish-command
+      - change:rename-publish-to-move
     meta:
       kind: spec
       state: published
       path: specs/store-publish/spec.md
-      modified_by: []
+      modified_by:
+        - rename-publish-to-move
   - id: spec:test-evidence
     label: test-evidence
     deps:
