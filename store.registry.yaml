@@ -38,11 +38,6 @@ stores:
   name: cve-coder
   url: https://github.com/digital-duck/cve-coder
   status: integrated
-- id: dd-chat
-  folder: dd-chat
-  name: dd-chat
-  url: https://github.com/digital-duck/dd-chat
-  status: integrated
 - id: spl-py
   folder: spl-py
   name: spl-py
