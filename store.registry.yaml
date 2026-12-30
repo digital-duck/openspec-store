@@ -27,12 +27,6 @@ stores:
   name: cve-coder
   url: https://github.com/digital-duck/cve-coder
   status: integrated
-- id: spl-py
-  folder: spl-py
-  name: spl-py
-  url: https://github.com/digital-duck/SPL.py
-  status: integrated
-  notes: SPL language and the `spl3` CLI (the code repo's directory is `SPL.py`; the store id `spl-py` avoids the dot in names)
 - id: ui
   folder: ui
   name: openspec-console
