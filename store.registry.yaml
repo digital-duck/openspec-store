@@ -22,11 +22,6 @@ stores:
   url: https://github.com/digital-duck/zinet
   status: integrated / improved
   notes: the `graph.yaml` format shared by the others
-- id: graflang
-  folder: graflang
-  name: graflang
-  url: https://github.com/digital-duck/graflang
-  status: integrated / improved
 - id: cve-coder
   folder: cve-coder
   name: cve-coder
