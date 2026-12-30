@@ -227,3 +227,5 @@ repo.locations.yaml
 
 # Serena (code-intelligence MCP server): per-machine project config, cache and memories
 .serena/
+
+ARCHIVE/
