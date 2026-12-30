@@ -11,11 +11,6 @@ stores:
   name: this repo (`openspec_store/`)
   status: tooling
   notes: changes to the tooling
-- id: notes
-  folder: notes
-  name: notes
-  url: https://github.com//digital-duck/notes
-  status: integrated
 - id: zinet
   folder: zinet
   name: zinet

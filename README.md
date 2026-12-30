@@ -27,7 +27,6 @@ The table is generated from [`store.registry.yaml`](store.registry.yaml), which 
 | Repo | Store folder / id | Status | Notes |
 |---|---|---|---|
 | this repo (`openspec_store/`) | `openspec_store` / id `openspec-store` | tooling | changes to the tooling |
-| [notes](https://github.com//digital-duck/notes) | `notes` | integrated |  |
 | [zinet](https://github.com/digital-duck/zinet) | `zinet` | integrated / improved | the `graph.yaml` format shared by the others |
 | [cve-coder](https://github.com/digital-duck/cve-coder) | `cve-coder` | integrated |  |
 | [openspec-console](https://github.com/digital-duck/openspec-console) | `ui` | integrated | audit and approval console over OpenSpec for Claude Code (the GitHub repo is `openspec-console`, the local folder is `openspec-ui`; the store id is `ui`) |
