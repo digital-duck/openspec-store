@@ -11,11 +11,6 @@ stores:
   name: this repo (`openspec_store/`)
   status: tooling
   notes: changes to the tooling
-- id: cve-coder
-  folder: cve-coder
-  name: cve-coder
-  url: https://github.com/digital-duck/cve-coder
-  status: integrated
 - id: ui
   folder: ui
   name: openspec-console
