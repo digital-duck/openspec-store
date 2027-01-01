@@ -16,4 +16,4 @@
 
 ## 4. Wrap up
 
-- [ ] 4.1 Commit and push the store checkout (no release is cut)
+- [x] 4.1 Commit and push the store checkout (no release is cut)

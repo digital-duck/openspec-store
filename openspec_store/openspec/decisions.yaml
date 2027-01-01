@@ -147,3 +147,28 @@ decisions:
     : Push to main (Recommended)
   by: local
   at: '2026-12-29T17:19:04+00:00'
+- id: cafa78be6d7c4f9eac3cfd7b5ec61d6a
+  change: rename-publish-to-move
+  stage: build
+  asked_by: agent
+  asked_at: '2026-12-31T16:19:08+00:00'
+  status: answered
+  conversation: a8faa44d-a418-4727-a5f0-b8a800511289
+  questions:
+  - question: 'Archiving rename-publish-to-move: sync its spec into the main store-publish spec first? The sync renames 4
+      requirements (Publish → Move), rewrites all 9 to the new `move` behaviour, and adds 1 for skipping the checks on a private
+      target.'
+    multiSelect: false
+    options:
+    - label: Sync now (Recommended)
+      description: Update the main spec, verify it, then archive. The code and docs already use `move`.
+    - label: Archive without syncing
+      description: Move the change to the archive; the main spec keeps describing `publish`.
+    - label: Cancel
+      description: Do not archive.
+  answers:
+    ? 'Archiving rename-publish-to-move: sync its spec into the main store-publish spec first? The sync renames 4 requirements
+      (Publish → Move), rewrites all 9 to the new `move` behaviour, and adds 1 for skipping the checks on a private target.'
+    : Sync now (Recommended)
+  by: local
+  at: '2026-12-31T16:21:36+00:00'

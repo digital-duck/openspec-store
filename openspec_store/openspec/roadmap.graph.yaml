@@ -157,19 +157,19 @@ primitives:
   - id: doc:rename-publish-to-move/design
     meta:
       kind: design
-      path: changes/rename-publish-to-move/design.md
+      path: changes/archive/2026-12-31-rename-publish-to-move/design.md
   - id: doc:rename-publish-to-move/proposal
     meta:
       kind: proposal
-      path: changes/rename-publish-to-move/proposal.md
+      path: changes/archive/2026-12-31-rename-publish-to-move/proposal.md
   - id: doc:rename-publish-to-move/specs/store-publish
     meta:
       kind: delta
-      path: changes/rename-publish-to-move/specs/store-publish/spec.md
+      path: changes/archive/2026-12-31-rename-publish-to-move/specs/store-publish/spec.md
   - id: doc:rename-publish-to-move/tasks
     meta:
       kind: tasks
-      path: changes/rename-publish-to-move/tasks.md
+      path: changes/archive/2026-12-31-rename-publish-to-move/tasks.md
 concepts:
   - id: change:add-checkout-setup
     label: add-checkout-setup
@@ -317,10 +317,11 @@ concepts:
       - doc:rename-publish-to-move/specs/store-publish
     meta:
       kind: change
-      state: active
-      path: changes/rename-publish-to-move
+      state: archived
+      path: changes/archive/2026-12-31-rename-publish-to-move
+      archived_on: '2026-12-31'
       tasks:
-        done: 7
+        done: 8
         total: 8
   - id: spec:checkout-setup
     label: checkout-setup
@@ -387,8 +388,7 @@ concepts:
       kind: spec
       state: published
       path: specs/store-publish/spec.md
-      modified_by:
-        - rename-publish-to-move
+      modified_by: []
   - id: spec:test-evidence
     label: test-evidence
     deps:
